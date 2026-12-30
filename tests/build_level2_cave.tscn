@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/build_level2_cave.gd" id="1_bld2"]
+
+[node name="BuildLevel2Cave" type="Node"]
+script = ExtResource("1_bld2")

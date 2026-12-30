@@ -54,7 +54,11 @@ func _ready() -> void:
 
 	var boss := get_node_or_null("Enemies/BossEnemy") as EnemyBase
 	if boss != null:
-		var boss_title: String = "PANDYA BIG KING" if level_id == 1 else "RUIN GUARDIAN"
+		var boss_title: String = "PANDYA BIG KING"
+		if level_id == 2:
+			boss_title = "PALLAVA GUARDIAN"
+		elif level_id == 3:
+			boss_title = "MUTHARAIYAR RULER"
 		if boss.detection_area != null:
 			boss.detection_area.body_entered.connect(func(body: Node2D):
 				if not _boss_bar_shown and body.is_in_group("player") and game_hud != null:

@@ -166,10 +166,10 @@ func _apply_ornate_theme() -> void:
 
 
 func _populate_buttons() -> void:
-	_build_center_btn_content(play_btn, "res://assets/ui/menu_icons/swords.png", "ADVENTURE MODE", "Start your epic journey")
+	_build_center_btn_content(play_btn, "res://assets/ui/menu_icons/swords.png", "ADVENTURE MODE", "Play as Aditya Chola I")
 	_build_center_btn_content(continue_btn, "res://assets/ui/menu_icons/play.png", "CONTINUE QUEST", "Resume your saved journey")
 	_build_center_btn_content(levels_btn, "res://assets/ui/menu_icons/map.png", "WORLD MAP", "Explore all kingdoms")
-	_build_center_btn_content(heroes_btn, "res://assets/ui/menu_icons/crown.png", "HEROES", "Choose your Chola warrior")
+	_build_center_btn_content(heroes_btn, "res://assets/ui/menu_icons/crown.png", "ADITYA CHOLA I", "Son of Vijayalaya Chola I")
 	_build_center_btn_content(inventory_btn, "res://assets/ui/menu_icons/chest.png", "INVENTORY", "Weapons, Armor & Items")
 
 	_build_top_btn_content(daily_btn, "res://assets/ui/menu_icons/gift.png", "REWARD")
@@ -265,7 +265,10 @@ func _on_button_focus() -> void:
 func _on_play_pressed() -> void:
 	if AudioManager != null:
 		AudioManager.play_ui_confirm()
-	get_tree().change_scene_to_file("res://scenes/menus/character_select.tscn")
+	if GameManager != null:
+		GameManager.set_selected_character(GameManager.ADITYA_CHARACTER_ID)
+		GameManager.start_new_game(1)
+		GameManager.play_cutscene_for_level(1)
 
 
 func _on_continue_pressed() -> void:
@@ -284,7 +287,10 @@ func _on_levels_pressed() -> void:
 func _on_heroes_pressed() -> void:
 	if AudioManager != null:
 		AudioManager.play_ui_confirm()
-	get_tree().change_scene_to_file("res://scenes/menus/character_select.tscn")
+	_show_info(
+		"ADITYA CHOLA I",
+		"Son of Vijayalaya Chola I.\n\nMission: Vijayalaya Chola I sends Aditya Chola I to capture Thanjavur from the Mutharaiyar rulers.\n\n1. Enchanted Forest — Pandya Forces\n2. Dark Cave — Pallava Forces\n3. Thanjavur Ruins — Mutharaiyar Forces"
+	)
 
 
 func _on_inventory_pressed() -> void:

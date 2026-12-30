@@ -158,6 +158,7 @@ chase_speed = 90.0
 attack_range = 24.0
 score_value = 100
 patrol_distance = 80.0
+custom_sheet_path = "pandya_sword"
 
 [node name="StrongEnemy" type="CharacterBody2D" parent="Enemies" unique_id=425180944 instance=ExtResource("19_4jso3")]
 position = Vector2(560, 268)
@@ -171,18 +172,19 @@ attack_cooldown = 1.5
 score_value = 200
 knockback_resistance = 0.7
 patrol_distance = 60.0
+custom_sheet_path = "pallava_guard"
 
-[node name="FlyingEnemy" type="CharacterBody2D" parent="Enemies" unique_id=2087578980 instance=ExtResource("21_dphwp")]
-position = Vector2(920, 150)
+[node name="PatrolEnemy2" type="CharacterBody2D" parent="Enemies" unique_id=2087578980 instance=ExtResource("17_qxor3")]
+position = Vector2(1140, 200)
 collision_layer = 4
-script = ExtResource("22_veiyp")
-max_health = 2
-move_speed = 50.0
-chase_speed = 82.0
-attack_range = 24.0
-score_value = 75
-gravity_scale = 0.0
-patrol_distance = 72.0
+script = ExtResource("18_21af5")
+max_health = 4
+move_speed = 55.0
+chase_speed = 90.0
+attack_range = 26.0
+score_value = 120
+patrol_distance = 60.0
+custom_sheet_path = "pallava_guard"
 
 [node name="@CharacterBody2D@45" type="CharacterBody2D" parent="Enemies" unique_id=1009901067 instance=ExtResource("19_4jso3")]
 position = Vector2(1620, 268)
@@ -196,6 +198,7 @@ attack_cooldown = 1.5
 score_value = 200
 knockback_resistance = 0.7
 patrol_distance = 60.0
+custom_sheet_path = "pallava_guard"
 
 [node name="BossEnemy" type="CharacterBody2D" parent="Enemies" unique_id=99441647 instance=ExtResource("23_7bxxo")]
 position = Vector2(2240, 264)
@@ -209,6 +212,7 @@ attack_cooldown = 1.3
 score_value = 1000
 knockback_resistance = 0.85
 patrol_distance = 100.0
+custom_sheet_path = "pandya_boss"
 
 [node name="LevelHUD" type="CanvasLayer" parent="." unique_id=619733233]
 

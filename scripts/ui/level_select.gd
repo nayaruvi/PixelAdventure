@@ -14,9 +14,9 @@ func _ready() -> void:
 	var unlocked: int = GameManager.unlocked_level_id if GameManager != null else 1
 	var scores: Dictionary = GameManager.high_scores if GameManager != null else {}
 
-	_setup_level_button(level1_btn, 1, "1. Enchanted Forest", unlocked, scores)
-	_setup_level_button(level2_btn, 2, "2. Dark Cave", unlocked, scores)
-	_setup_level_button(level3_btn, 3, "3. Ancient Ruins", unlocked, scores)
+	_setup_level_button(level1_btn, 1, "1. Enchanted Forest (Pandya)", unlocked, scores)
+	_setup_level_button(level2_btn, 2, "2. Dark Cave (Pallava)", unlocked, scores)
+	_setup_level_button(level3_btn, 3, "3. Thanjavur Ruins (Mutharaiyar)", unlocked, scores)
 
 	for btn in [level1_btn, level2_btn, level3_btn, back_btn]:
 		btn.focus_entered.connect(func():

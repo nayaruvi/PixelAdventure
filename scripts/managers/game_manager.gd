@@ -24,6 +24,7 @@ signal interactable_proximity_changed(in_range: bool)
 signal character_changed(character_id: int)
 signal spear_range_changed(new_range: float)
 signal knife_cooldown_changed(remaining: float, duration: float)
+signal sword_upgraded(new_level: int, new_damage: int)
 
 const MAX_LEVELS: int = 3
 const LEVEL_SCENES: Dictionary = {
@@ -31,10 +32,12 @@ const LEVEL_SCENES: Dictionary = {
 	2: "res://scenes/levels/level_2_cave.tscn",
 	3: "res://scenes/levels/level_3_ruins.tscn",
 }
+const ADITYA_CHARACTER_ID: int = 3
+const OPENING_STORY: String = "Vijayalaya Chola I calls his son Aditya Chola I and entrusts him with a sacred mission: march across the southern realms and capture Thanjavur from the Mutharaiyar rulers."
 const LEVEL_NAMES: Dictionary = {
 	1: "Enchanted Forest",
 	2: "Dark Cave",
-	3: "Ancient Ruins",
+	3: "Thanjavur Ruins",
 }
 const LEVEL_BGM: Dictionary = {
 	1: "res://assets/audio/music/forest_bgm.wav",
@@ -107,6 +110,9 @@ const PLAYER_ANIM_SPEC: Array[Dictionary] = [
 var selected_character_id: int = 0
 var total_coins_collected: int = 0
 var spear_range: float = 240.0
+var sword_level: int = 1
+var sword_damage: int = 1
+var pending_cutscene_id: int = 1
 var _sprite_frames_cache: Dictionary = {}
 
 var current_state: GameState = GameState.MENU
@@ -187,6 +193,8 @@ func reset_run_state() -> void:
 	coins = 0
 	gems = 0
 	special_items = 0
+	sword_level = 1
+	sword_damage = 1
 	current_health = max_health
 	current_lives = max_lives
 	has_checkpoint = false
@@ -297,10 +305,22 @@ func complete_level(level_id: int) -> void:
 		high_scores[level_id] = score
 	if level_id >= unlocked_level_id and level_id < MAX_LEVELS:
 		unlocked_level_id = level_id + 1
+	if sword_level <= level_id:
+		upgrade_sword(1)
 	reset_level_checkpoint()
 	set_game_state(GameState.VICTORY)
 	if SaveManager:
 		SaveManager.save_game()
+
+
+func upgrade_sword(bonus: int = 1) -> void:
+	sword_level += 1
+	sword_damage += maxi(1, bonus)
+	sword_upgraded.emit(sword_level, sword_damage)
+
+
+func get_key_count() -> int:
+	return int(inventory.get("ancient_key", 0))
 
 
 func get_level_name(level_id: int) -> String:
@@ -324,6 +344,12 @@ func load_level(level_id: int) -> void:
 	set_game_state(GameState.PLAYING)
 	level_changed.emit(current_level_id)
 	get_tree().change_scene_to_file(scene_path)
+
+
+func play_cutscene_for_level(level_id: int) -> void:
+	pending_cutscene_id = clampi(level_id, 1, MAX_LEVELS)
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/menus/story_cutscene.tscn")
 
 
 func continue_saved_game() -> bool:

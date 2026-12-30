@@ -7,6 +7,7 @@ signal portal_entered(level_id: int, next_scene: String)
 @export var level_id: int = 1
 @export_file("*.tscn") var next_level_scene: String = ""
 @export var requires_interact: bool = false
+@export var required_keys: int = 0
 @export var custom_door_texture: Texture2D = null
 
 var _player_inside: bool = false
@@ -36,6 +37,9 @@ func _ready() -> void:
 		sprite.play(&"idle")
 	if prompt_label != null:
 		prompt_label.visible = false
+	if GameManager != null:
+		GameManager.special_items_changed.connect(func(_c): _update_prompt())
+		GameManager.inventory_changed.connect(func(_i): _update_prompt())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -50,12 +54,26 @@ func _on_body_entered(body: Node2D) -> void:
 	if _triggered or not body.is_in_group("player"):
 		return
 	_player_inside = true
+	_update_prompt()
 	if prompt_label != null and requires_interact:
 		prompt_label.visible = true
 	if requires_interact and GameManager != null:
 		GameManager.set_interactable_in_range(true)
 	if not requires_interact:
 		trigger_portal()
+
+
+func _update_prompt() -> void:
+	if prompt_label == null:
+		return
+	if required_keys > 0 and GameManager != null:
+		var keys: int = GameManager.get_key_count()
+		if keys < required_keys:
+			prompt_label.text = "LOCKED! NEED %d KEYS (%d/%d)" % [required_keys, keys, required_keys]
+			prompt_label.modulate = Color(1.0, 0.45, 0.35, 1.0)
+			return
+	prompt_label.text = "[E] / INTERACT"
+	prompt_label.modulate = Color(1.0, 0.94, 0.6, 1.0)
 
 
 func _on_body_exited(body: Node2D) -> void:
@@ -69,6 +87,11 @@ func _on_body_exited(body: Node2D) -> void:
 
 func trigger_portal() -> void:
 	if _triggered:
+		return
+	if required_keys > 0 and GameManager != null and GameManager.get_key_count() < required_keys:
+		_update_prompt()
+		if AudioManager != null:
+			AudioManager.play_ui_back()
 		return
 	_triggered = true
 	if GameManager != null:

@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/story_cutscene.gd" id="1_cs"]
+
+[node name="StoryCutscene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cs")
+
+[node name="BGViewport" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="BGViewport"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.06, 0.35)
+
+[node name="Actors" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftActor" type="TextureRect" parent="Actors"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 42.0
+offset_right = 188.0
+offset_bottom = 198.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightActor" type="TextureRect" parent="Actors"]
+layout_mode = 0
+offset_left = 452.0
+offset_top = 42.0
+offset_right = 596.0
+offset_bottom = 198.0
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="DialoguePanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -124.0
+offset_right = -20.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="DialoguePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SpeakerLabel" type="Label" parent="DialoguePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.84, 0.32, 1)
+theme_override_font_sizes/font_size = 11
+text = "KING VIJAYALAYA CHOLA I"
+
+[node name="BodyLabel" type="Label" parent="DialoguePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 11
+text = "Story narration..."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="DialoguePanel/VBox"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="SkipBtn" type="Button" parent="DialoguePanel/VBox/Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Skip >>"
+
+[node name="NextBtn" type="Button" parent="DialoguePanel/VBox/Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "NEXT >"

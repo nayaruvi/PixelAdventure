@@ -22,6 +22,8 @@ func save_game() -> bool:
 		"current_level_id": GameManager.current_level_id,
 		"selected_character_id": GameManager.selected_character_id,
 		"total_coins_collected": GameManager.total_coins_collected,
+		"sword_level": GameManager.sword_level,
+		"sword_damage": GameManager.sword_damage,
 		"score": GameManager.score,
 		"coins": GameManager.coins,
 		"gems": GameManager.gems,
@@ -46,6 +48,8 @@ func load_game() -> bool:
 	GameManager.current_level_id = clampi(int(data.get("current_level_id", 1)), 1, GameManager.MAX_LEVELS)
 	GameManager.total_coins_collected = int(data.get("total_coins_collected", 0))
 	GameManager.set_selected_character(int(data.get("selected_character_id", 0)))
+	GameManager.sword_level = maxi(1, int(data.get("sword_level", 1)))
+	GameManager.sword_damage = maxi(1, int(data.get("sword_damage", 1)))
 	GameManager.score = int(data.get("score", 0))
 	GameManager.coins = int(data.get("coins", 0))
 	GameManager.gems = int(data.get("gems", 0))

@@ -52,7 +52,7 @@ const THROWING_KNIFE_SCENE: PackedScene = preload("res://scenes/weapons/throwing
 @export var sync_with_game_manager: bool = true
 
 @export_group("Eetti Spear")
-@export var equipped_weapon: String = "eetti"
+@export var equipped_weapon: String = "sword"
 @export_range(60.0, 600.0, 10.0) var spear_range: float = 240.0
 @export var spear_speed: float = 440.0
 @export var spear_damage: int = 3
@@ -123,6 +123,8 @@ func _ready() -> void:
 	if GameManager != null:
 		GameManager.character_changed.connect(_on_character_changed)
 		GameManager.spear_range_changed.connect(_on_game_manager_spear_range_changed)
+		GameManager.sword_upgraded.connect(_on_sword_upgraded)
+		attack_damage = GameManager.sword_damage
 		spear_range = GameManager.spear_range
 	apply_selected_character()
 	_setup_eetti_visuals()
@@ -209,26 +211,14 @@ func _apply_gravity(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if equipped_weapon != "eetti" or current_state in [State.DEAD, State.HURT]:
+	if current_state in [State.DEAD, State.HURT]:
 		return
 	if GameManager != null and GameManager.current_state != GameManager.GameState.PLAYING:
 		return
-
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and current_state != State.ATTACK and _attack_cooldown_timer <= 0.0:
-			_is_dragging_aim = true
-			_update_drag_aim()
-			get_viewport().set_input_as_handled()
-		elif not event.pressed and _is_dragging_aim:
-			_update_drag_aim()
-			_is_dragging_aim = false
-			_pending_throw_vel = _drag_aim_dir * spear_speed + Vector2(0.0, -20.0)
-			_pending_throw_range = _drag_throw_range
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if current_state != State.ATTACK and _attack_cooldown_timer <= 0.0:
 			start_attack()
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _is_dragging_aim:
-		_update_drag_aim()
-		get_viewport().set_input_as_handled()
 
 
 func _update_drag_aim() -> void:
@@ -248,7 +238,7 @@ func _update_drag_aim() -> void:
 
 
 func _handle_attack_input() -> void:
-	if current_state == State.ATTACK or _is_dragging_aim:
+	if current_state == State.ATTACK:
 		return
 	if Input.is_action_just_pressed("throw_knife") and _attack_cooldown_timer <= 0.0 and _knife_cooldown_timer <= 0.0:
 		if GameManager != null and int(GameManager.inventory.get("throwing_knife", 0)) > 0:
@@ -772,6 +762,7 @@ func apply_selected_character() -> void:
 				else:
 					rig.weapon_sprite.position = Vector2(34.0, -8.0)
 					rig.weapon_sprite.rotation = -0.35
+			_apply_sword_tier_visual()
 			return
 	_use_rig = false
 	if rig != null:
@@ -791,6 +782,23 @@ func apply_selected_character() -> void:
 
 func _on_character_changed(_char_id: int) -> void:
 	apply_selected_character()
+
+
+func _on_sword_upgraded(_lvl: int, new_dmg: int) -> void:
+	attack_damage = new_dmg
+	_apply_sword_tier_visual()
+
+
+func _apply_sword_tier_visual() -> void:
+	if rig == null or rig.weapon_sprite == null or GameManager == null:
+		return
+	match GameManager.sword_level:
+		1:
+			rig.weapon_sprite.modulate = Color(0.92, 0.95, 1.0, 1.0)
+		2:
+			rig.weapon_sprite.modulate = Color(1.0, 0.86, 0.35, 1.0)
+		_:
+			rig.weapon_sprite.modulate = Color(1.0, 0.58, 0.25, 1.0)
 
 
 func get_state_name() -> String:

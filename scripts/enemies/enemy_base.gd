@@ -361,8 +361,20 @@ func _throw_stone_at_player() -> void:
 func _apply_custom_sheet_if_set() -> void:
 	if custom_sheet_path.is_empty() or sprite == null or GameManager == null:
 		return
-	if CHARACTER_RIG_SCENE != null and (custom_sheet_path.contains("pandya_sword_sheet") or custom_sheet_path.contains("pandya_boss_sheet")):
-		var rig_folder := "res://assets/enemies/rig_pandya_boss" if custom_sheet_path.contains("pandya_boss_sheet") else "res://assets/enemies/rig_pandya_sword"
+	if CHARACTER_RIG_SCENE != null and (
+		custom_sheet_path.contains("pandya_sword")
+		or custom_sheet_path.contains("pandya_spear")
+		or custom_sheet_path.contains("pandya_boss")
+		or custom_sheet_path.contains("pallava_guard")
+		or custom_sheet_path.contains("pallava_king")
+	):
+		var rig_folder := "res://assets/enemies/rig_pandya_sword"
+		if custom_sheet_path.contains("pandya_boss"):
+			rig_folder = "res://assets/enemies/rig_pandya_boss"
+		elif custom_sheet_path.contains("pallava_king"):
+			rig_folder = "res://assets/enemies/rig_pallava_king"
+		elif custom_sheet_path.contains("pallava_guard"):
+			rig_folder = "res://assets/enemies/rig_pallava_guard"
 		var rig_inst := CHARACTER_RIG_SCENE.instantiate() as CharacterRig2D
 		if rig_inst != null:
 			rig_inst.arm_rest_offset = 0.0

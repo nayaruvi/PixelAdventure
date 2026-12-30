@@ -228,7 +228,7 @@ func _refresh_all() -> void:
 	_refresh_avatar()
 	_on_spear_range_changed(GameManager.spear_range)
 	if range_box != null:
-		range_box.visible = (GameManager.current_level_id != 1)
+		range_box.visible = false
 	if level_label != null:
 		level_label.text = "LEVEL %d - %s" % [
 			GameManager.current_level_id,
@@ -280,14 +280,13 @@ func _refresh_stats() -> void:
 	if gems_label != null:
 		gems_label.text = str(GameManager.gems)
 	if stats_label != null:
-		if GameManager.current_level_id == 1:
-			var keys: int = int(GameManager.inventory.get("ancient_key", 0))
-			stats_label.text = "Keys: %d/3  Score: %d" % [keys, GameManager.score]
-		else:
-			stats_label.text = "Relics: %d  Score: %d" % [
-				GameManager.special_items,
-				GameManager.score,
-			]
+		var keys: int = GameManager.get_key_count()
+		stats_label.text = "Keys: %d/2  Sword Lv.%d (%d DMG)  Score: %d" % [
+			keys,
+			GameManager.sword_level,
+			GameManager.sword_damage,
+			GameManager.score,
+		]
 
 
 func _on_game_state_changed(new_state: GameManager.GameState) -> void:
