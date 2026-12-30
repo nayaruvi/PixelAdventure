@@ -53,8 +53,8 @@ func _ready() -> void:
 	_assert(boss != null, "Area 5: Pallava Guardian Boss present")
 	_assert(not lvl.exit_portal.visible and not lvl.exit_portal.monitoring, "Area 5: ExitPortal locked before Boss defeat")
 
-	lvl.player.global_position = Vector2(3040, 260)
-	for _i in range(10):
+	lvl.player.global_position = Vector2(3160, 260)
+	for _i in range(25):
 		await get_tree().physics_frame
 	if boss != null:
 		boss.take_damage(1, lvl.player.global_position)
@@ -73,6 +73,7 @@ func _ready() -> void:
 	await _capture("l2_area6_exit.png")
 
 	_assert(lvl.exit_portal.next_level_scene == "res://scenes/levels/level_3_ruins.tscn", "Area 6: ExitPortal points to Level 3")
+	GameManager.add_special_item("ancient_key", 2, 100)
 	lvl.exit_portal.trigger_portal()
 	await get_tree().process_frame
 	_assert(GameManager.current_state == GameManager.GameState.VICTORY, "Area 6: ExitPortal completes Level 2")

@@ -18,16 +18,32 @@ var _max_bounces: int = 2
 var _life: float = 0.0
 var _settling: bool = false
 var _hit_player: bool = false
+var _custom_texture_path: String = ""
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	if sprite != null and GameManager != null:
-		var tex := GameManager.load_texture_safe("res://assets/weapons/enemy_stone.png")
-		if tex != null:
-			sprite.texture = tex
+	var tex_path := _custom_texture_path if not _custom_texture_path.is_empty() else "res://assets/weapons/enemy_stone.png"
+	_apply_texture(tex_path)
+
+
+func set_projectile_texture(path: String) -> void:
+	_custom_texture_path = path
+	if is_node_ready():
+		_apply_texture(path)
+
+
+func _apply_texture(tex_path: String) -> void:
+	if sprite == null or GameManager == null or tex_path.is_empty():
+		return
+	var tex := GameManager.load_texture_safe(tex_path)
+	if tex != null:
+		sprite.texture = tex
+		if tex_path.contains("spiked_mace"):
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.scale = Vector2(0.45, 0.45)
 
 
 func setup(spawn_pos: Vector2, target_pos: Vector2, dmg: int, shooter: Node) -> void:

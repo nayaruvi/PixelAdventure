@@ -20,6 +20,7 @@ func _ready() -> void:
 	var rock_trap_scn: PackedScene = load("res://scenes/objects/falling_rock_trap.tscn")
 	var arrow_trap_scn: PackedScene = load("res://scenes/objects/arrow_trap.tscn")
 	var key_scn: PackedScene = load("res://scenes/objects/ancient_key.tscn")
+	var sword_up_scn: PackedScene = load("res://scenes/objects/sword_upgrade.tscn")
 
 	var root := Node2D.new()
 	root.name = "Dark Cave"
@@ -124,13 +125,12 @@ func _ready() -> void:
 	_fill_rect(tm, 66, 13, 5, 1, BRIDGE, BRIDGE)
 
 	# --- AREA 3: UNDERGROUND LAKE (x: 84..132) ---
-	_fill_rect(tm, 84, 18, 8, 5, CAVE_TOP, CAVE_WALL)
-	_fill_rect(tm, 124, 18, 8, 5, CAVE_TOP, CAVE_WALL)
-	# Stone bridges & elevated archer ledges over lake
-	_fill_rect(tm, 95, 16, 8, 1, BRIDGE, BRIDGE)
-	_fill_rect(tm, 108, 14, 8, 1, BRIDGE, BRIDGE)
-	_fill_rect(tm, 98, 11, 6, 1, CRYSTAL, CRYSTAL) # Archer ledge 1
-	_fill_rect(tm, 114, 10, 6, 1, CRYSTAL, CRYSTAL) # Archer ledge 2
+	_fill_rect(tm, 84, 18, 10, 5, CAVE_TOP, CAVE_WALL)
+	_fill_rect(tm, 122, 18, 10, 5, CAVE_TOP, CAVE_WALL)
+	# Wide, easy stone bridges & 1 archer ledge over lake
+	_fill_rect(tm, 95, 17, 11, 1, BRIDGE, BRIDGE)
+	_fill_rect(tm, 108, 16, 11, 1, BRIDGE, BRIDGE)
+	_fill_rect(tm, 106, 12, 6, 1, CRYSTAL, CRYSTAL) # Single archer ledge
 
 	# Underground Lake Water Visual + Waterfall
 	var water := ColorRect.new()
@@ -176,8 +176,12 @@ func _ready() -> void:
 	# Moving Platforms (Area 2 & Area 3)
 	var mp1 := _spawn(objects, mp_scn, Vector2(890, 260), root) as MovingPlatform
 	mp1.move_offset = Vector2(96, 0)
-	var mp2 := _spawn(objects, mp_scn, Vector2(1890, 232), root) as MovingPlatform
-	mp2.move_offset = Vector2(90, -20)
+	mp1.speed = 42.0
+	mp1.pause_duration = 0.7
+	var mp2 := _spawn(objects, mp_scn, Vector2(1890, 248), root) as MovingPlatform
+	mp2.move_offset = Vector2(72, 0)
+	mp2.speed = 40.0
+	mp2.pause_duration = 0.7
 
 	# Traps: Falling Rocks (Area 2), Spikes (Area 2 & 3), Arrow Traps (Area 4)
 	_spawn(objects, rock_trap_scn, Vector2(780, 128), root)
@@ -192,11 +196,13 @@ func _ready() -> void:
 	# Collectibles, MysteryBox, Health, Checkpoint, ExitPortal
 	for cx in [160, 184, 520, 544, 1560, 1760, 2240, 2264, 3580]:
 		_spawn(objects, coin_scn, Vector2(cx, 268), root)
-	_spawn(objects, gem_scn, Vector2(1610, 152), root)
+	_spawn(objects, gem_scn, Vector2(1740, 168), root)
+	_spawn(objects, heart_scn, Vector2(1390, 268), root)
 	_spawn(objects, key_scn, Vector2(2610, 168), root)
 	_spawn(objects, heart_scn, Vector2(2790, 268), root)
 
 	_spawn(objects, cp_scn, Vector2(2760, 288), root)
+	_spawn(objects, sword_up_scn, Vector2(2980, 268), root)
 
 	var portal := _spawn(objects, portal_scn, Vector2(3740, 208), root) as ExitPortal
 	portal.level_id = 2
@@ -210,9 +216,8 @@ func _ready() -> void:
 	_spawn_sword(enemies, patrol_scn, Vector2(540, 270), root)
 	_spawn_sword(enemies, patrol_scn, Vector2(1020, 270), root)
 
-	# 2. Pallava Archers (Area 3 elevated ledges)
-	_spawn_archer(enemies, patrol_scn, Vector2(1610, 160), root)
-	_spawn_archer(enemies, patrol_scn, Vector2(1870, 144), root)
+	# 2. Single Pallava Archer (Area 3 elevated ledge, slower & easier)
+	_spawn_archer(enemies, patrol_scn, Vector2(1740, 176), root)
 
 	# 3. Pallava Shield Guard (Area 4 Outpost)
 	var guard := _spawn(enemies, strong_scn, Vector2(2320, 268), root) as EnemyBase
@@ -231,6 +236,7 @@ func _ready() -> void:
 	# 5. Pallava King Boss (Area 5 Guardian Chamber)
 	var boss := _spawn(enemies, boss_scn, Vector2(3240, 264), root) as EnemyBase
 	boss.custom_sheet_path = "pallava_king"
+	boss.custom_sprite_scale = 0.85
 	boss.max_health = 18
 	boss.attack_damage = 2
 	boss.score_value = 1200
@@ -255,11 +261,13 @@ func _spawn_sword(parent: Node, scn: PackedScene, pos: Vector2, root: Node) -> E
 func _spawn_archer(parent: Node, scn: PackedScene, pos: Vector2, root: Node) -> EnemyBase:
 	var e := _spawn(parent, scn, pos, root) as EnemyBase
 	e.custom_sheet_path = "pallava_guard"
+	e.max_health = 2
 	e.throws_stone = true
-	e.stone_throw_range = 240.0
-	e.stone_cooldown = 1.9
-	e.move_speed = 30.0
-	e.chase_speed = 42.0
+	e.projectile_texture_path = "res://assets/weapons/spiked_mace.png"
+	e.stone_throw_range = 170.0
+	e.stone_cooldown = 3.2
+	e.move_speed = 25.0
+	e.chase_speed = 35.0
 	return e
 
 

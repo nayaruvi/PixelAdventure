@@ -36,6 +36,7 @@ const CHARACTER_RIG_SCENE: PackedScene = preload("res://scenes/characters/charac
 @export var throws_stone: bool = false
 @export var stone_throw_range: float = 210.0
 @export var stone_cooldown: float = 2.2
+@export var projectile_texture_path: String = ""
 
 var current_state: AIState = AIState.PATROL
 var current_health: int = 3
@@ -318,6 +319,8 @@ func _throw_stone_at_player() -> void:
 	var stone := ENEMY_STONE_SCENE.instantiate() as EnemyStone
 	if stone == null:
 		return
+	if not projectile_texture_path.is_empty() and stone.has_method("set_projectile_texture"):
+		stone.set_projectile_texture(projectile_texture_path)
 	var spawn_pos: Vector2 = global_position + Vector2(_facing * 12.0, -24.0)
 	var target_pos: Vector2 = _target_player.global_position + Vector2(0.0, -12.0)
 	stone.setup(spawn_pos, target_pos, 1, self)
@@ -357,7 +360,7 @@ func _apply_custom_sheet_if_set() -> void:
 					if _rig.weapon_sprite != null:
 						_rig.weapon_sprite.position = Vector2(22.0, 12.0)
 						_rig.weapon_sprite.rotation = -0.2
-						_rig.weapon_sprite.modulate = Color(1.0, 0.86, 0.38, 1.0) if custom_sheet_path.contains("pandya_boss_sheet") else Color(0.86, 0.92, 1.0, 1.0)
+						_rig.weapon_sprite.modulate = Color(1.0, 0.86, 0.38, 1.0) if (custom_sheet_path.contains("pandya_boss") or custom_sheet_path.contains("pallava_king")) else Color(0.86, 0.92, 1.0, 1.0)
 				sprite.visible = false
 				return
 			rig_inst.queue_free()

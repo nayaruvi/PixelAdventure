@@ -139,6 +139,49 @@ custom_minimum_size = Vector2(250, 38)
 layout_mode = 2
 focus_mode = 2
 
+[node name="TestLevelsPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 104.0
+offset_right = 180.0
+offset_bottom = 236.0
+
+[node name="VBox" type="VBoxContainer" parent="TestLevelsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="TestLevelsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 9
+text = "TEST LEVELS"
+horizontal_alignment = 1
+
+[node name="TestLevel1Btn" type="Button" parent="TestLevelsPanel/VBox"]
+custom_minimum_size = Vector2(146, 26)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 9
+text = "LEVEL 1: FOREST"
+
+[node name="TestLevel2Btn" type="Button" parent="TestLevelsPanel/VBox"]
+custom_minimum_size = Vector2(146, 26)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 9
+text = "LEVEL 2: CAVE"
+
+[node name="TestLevel3Btn" type="Button" parent="TestLevelsPanel/VBox"]
+custom_minimum_size = Vector2(146, 26)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 9
+text = "LEVEL 3: RUINS"
+
 [node name="HeroShowcase" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 472.0

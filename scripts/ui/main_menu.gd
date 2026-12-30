@@ -35,6 +35,10 @@ const MENU_BG_TEX: String = "res://assets/backgrounds/chola_menu_bg.png"
 
 @onready var settings_overlay: Control = $SettingsMenu
 @onready var inventory_overlay: Control = $InventoryPanel
+@onready var test_levels_panel: PanelContainer = $TestLevelsPanel
+@onready var test_level1_btn: Button = $TestLevelsPanel/VBox/TestLevel1Btn
+@onready var test_level2_btn: Button = $TestLevelsPanel/VBox/TestLevel2Btn
+@onready var test_level3_btn: Button = $TestLevelsPanel/VBox/TestLevel3Btn
 
 var _anim_time: float = 0.0
 var _base_title_y: float = 0.0
@@ -59,7 +63,7 @@ func _ready() -> void:
 	var has_save: bool = SaveManager != null and SaveManager.has_save_data()
 	continue_btn.disabled = not has_save
 
-	for btn in [play_btn, continue_btn, levels_btn, heroes_btn, inventory_btn, daily_btn, achieve_btn, top_inv_btn, settings_btn, quit_btn]:
+	for btn in [play_btn, continue_btn, levels_btn, heroes_btn, inventory_btn, daily_btn, achieve_btn, top_inv_btn, settings_btn, quit_btn, test_level1_btn, test_level2_btn, test_level3_btn]:
 		btn.focus_entered.connect(_on_button_focus)
 
 	play_btn.pressed.connect(_on_play_pressed)
@@ -73,6 +77,9 @@ func _ready() -> void:
 	settings_btn.pressed.connect(_on_settings_pressed)
 	quit_btn.pressed.connect(_on_quit_pressed)
 	popup_close_btn.pressed.connect(_on_popup_closed)
+	test_level1_btn.pressed.connect(func(): _on_quick_test_level(1))
+	test_level2_btn.pressed.connect(func(): _on_quick_test_level(2))
+	test_level3_btn.pressed.connect(func(): _on_quick_test_level(3))
 
 	if settings_overlay != null:
 		settings_overlay.visible = false
@@ -163,6 +170,11 @@ func _apply_ornate_theme() -> void:
 
 	for top_btn in [daily_btn, achieve_btn, top_inv_btn, settings_btn]:
 		_style_button(top_btn, dark_brown)
+	if test_levels_panel != null:
+		test_levels_panel.add_theme_stylebox_override("panel", _make_box(Color(0.11, 0.08, 0.06, 0.92), gold, 2, 6, 8, 6))
+	_style_button(test_level1_btn, Color(0.12, 0.34, 0.16, 0.95))
+	_style_button(test_level2_btn, Color(0.11, 0.22, 0.38, 0.95))
+	_style_button(test_level3_btn, Color(0.38, 0.16, 0.10, 0.95))
 
 
 func _populate_buttons() -> void:
@@ -355,6 +367,14 @@ func _on_settings_closed() -> void:
 	if settings_overlay != null:
 		settings_overlay.visible = false
 	play_btn.grab_focus()
+
+
+func _on_quick_test_level(lvl_id: int) -> void:
+	if AudioManager != null:
+		AudioManager.play_ui_confirm()
+	if GameManager != null:
+		GameManager.start_new_game(lvl_id)
+		GameManager.load_level(lvl_id)
 
 
 func _on_quit_pressed() -> void:
