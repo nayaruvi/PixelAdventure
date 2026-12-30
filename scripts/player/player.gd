@@ -620,14 +620,18 @@ func _throw_straight_knife() -> void:
 	_swing_melee_sword()
 	attack_started.emit()
 	_play_sfx(SFX_ATTACK, 0.08)
-	var knife := THROWING_KNIFE_SCENE.instantiate() as ThrowingKnife
-	if knife == null:
-		return
-	var spawn_pos: Vector2 = global_position + Vector2(_facing * 18.0, -14.0)
-	knife.setup(spawn_pos, _facing, 5, self)
+	var knife_count: int = int(GameManager.inventory.get("throwing_knife", 1)) if GameManager != null else 1
+	var throw_num: int = 2 if knife_count >= 2 else 1
 	var target_parent: Node = get_parent() if get_parent() != null else get_tree().current_scene
-	if target_parent != null:
-		target_parent.add_child(knife)
+	for i in range(throw_num):
+		var knife := THROWING_KNIFE_SCENE.instantiate() as ThrowingKnife
+		if knife == null:
+			continue
+		var y_off: float = -22.0 if throw_num == 1 else (-18.0 - float(i) * 14.0)
+		var spawn_pos: Vector2 = global_position + Vector2(_facing * (18.0 + float(i) * 8.0), y_off)
+		knife.setup(spawn_pos, _facing, 5, self)
+		if target_parent != null:
+			target_parent.add_child(knife)
 
 
 func _throw_eetti_spear() -> void:
@@ -703,7 +707,7 @@ func _hide_range_indicator() -> void:
 func apply_selected_character() -> void:
 	if GameManager == null:
 		return
-	if rig != null:
+	if rig != null and GameManager.selected_character_id < 3:
 		var folder := "res://assets/characters/chola_kings/rig_king_%d" % (GameManager.selected_character_id + 1)
 		if rig.load_rig_folder(folder):
 			_use_rig = true
@@ -713,8 +717,12 @@ func apply_selected_character() -> void:
 			var w_path: String = "res://assets/weapons/eetti_spear.png" if equipped_weapon == "eetti" else "res://assets/weapons/wooden_sword.png"
 			rig.set_weapon_texture(GameManager.load_texture_safe(w_path), true)
 			return
+	_use_rig = false
+	if rig != null:
+		rig.visible = false
 	if sprite == null:
 		return
+	sprite.visible = true
 	var frames: SpriteFrames = GameManager.build_character_sprite_frames(GameManager.selected_character_id)
 	if frames != null:
 		var prev_anim: StringName = sprite.animation

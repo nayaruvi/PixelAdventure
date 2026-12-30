@@ -233,8 +233,11 @@ func _die() -> void:
 		GameManager.add_score(score_value)
 	_play_sfx(SFX_DIE, 0.06)
 	died.emit(self)
-	if _dismembered_on_death and sprite != null:
-		sprite.visible = false
+	if _dismembered_on_death:
+		if sprite != null:
+			sprite.visible = false
+		if _rig != null:
+			_rig.visible = false
 		get_tree().create_timer(0.3).timeout.connect(func():
 			if is_instance_valid(self):
 				queue_free()
@@ -489,6 +492,31 @@ func _create_enemy_blood_drop(parent_node: Node, origin: Vector2, spray_dir: Vec
 
 
 func _spawn_dismembered_parts(source_position: Vector2, is_headshot: bool) -> void:
+	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if parent_node == null:
+		return
+
+	var hit_dir: float = signf(global_position.x - source_position.x)
+	if is_zero_approx(hit_dir):
+		hit_dir = -_facing
+
+	# If using CharacterRig2D (from manoj branch), launch the actual rig body-part sprites
+	if _rig != null:
+		var rig_parts: Array[Dictionary] = [
+			{"sp": _rig.head_sprite, "vel": Vector2(hit_dir * randf_range(95.0, 165.0), -230.0 if is_headshot else -180.0), "spin": hit_dir * randf_range(7.0, 12.0)},
+			{"sp": _rig.torso_sprite, "vel": Vector2(hit_dir * randf_range(40.0, 95.0), -145.0), "spin": hit_dir * randf_range(3.0, 6.0)},
+			{"sp": _rig.front_arm_sprite, "vel": Vector2(hit_dir * randf_range(70.0, 130.0) + 35.0, -165.0), "spin": randf_range(5.0, 9.0)},
+			{"sp": _rig.back_arm_sprite, "vel": Vector2(hit_dir * randf_range(35.0, 85.0) - 45.0, -150.0), "spin": -randf_range(5.0, 9.0)},
+			{"sp": _rig.front_leg_sprite, "vel": Vector2(hit_dir * randf_range(25.0, 70.0) + 20.0, -90.0), "spin": hit_dir * randf_range(2.5, 5.0)},
+			{"sp": _rig.back_leg_sprite, "vel": Vector2(hit_dir * randf_range(15.0, 55.0) - 25.0, -85.0), "spin": -hit_dir * randf_range(2.5, 5.0)},
+		]
+		for rp in rig_parts:
+			var sp: Sprite2D = rp["sp"]
+			if sp != null and sp.texture != null:
+				var full_rect := Rect2(0, 0, sp.texture.get_width(), sp.texture.get_height())
+				_launch_body_part(parent_node, sp.texture, full_rect, sp.global_position, rp["vel"], rp["spin"], sp.global_scale)
+		return
+
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var anim: StringName = sprite.animation
@@ -496,9 +524,6 @@ func _spawn_dismembered_parts(source_position: Vector2, is_headshot: bool) -> vo
 		return
 	var frame_tex: Texture2D = sprite.sprite_frames.get_frame_texture(anim, sprite.frame)
 	if frame_tex == null:
-		return
-	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
-	if parent_node == null:
 		return
 
 	var base_region := Rect2(0, 0, frame_tex.get_width(), frame_tex.get_height())
@@ -512,10 +537,6 @@ func _spawn_dismembered_parts(source_position: Vector2, is_headshot: bool) -> vo
 	var rh: float = base_region.size.y
 	var rx: float = base_region.position.x
 	var ry: float = base_region.position.y
-
-	var hit_dir: float = signf(global_position.x - source_position.x)
-	if is_zero_approx(hit_dir):
-		hit_dir = -_facing
 
 	# Slice the character sprite into Head, Left Arm/Torso, Right Arm/Torso, and Legs
 	var parts: Array[Dictionary] = [
@@ -546,17 +567,17 @@ func _spawn_dismembered_parts(source_position: Vector2, is_headshot: bool) -> vo
 	]
 
 	for p in parts:
-		_launch_body_part(parent_node, atlas_tex, p["region"], global_position + p["offset"], p["vel"], p["spin"])
+		_launch_body_part(parent_node, atlas_tex, p["region"], global_position + p["offset"], p["vel"], p["spin"], sprite.scale)
 
 
-func _launch_body_part(parent_node: Node, tex: Texture2D, region: Rect2, origin: Vector2, init_vel: Vector2, spin: float) -> void:
+func _launch_body_part(parent_node: Node, tex: Texture2D, region: Rect2, origin: Vector2, init_vel: Vector2, spin: float, part_scale: Vector2 = Vector2.ONE) -> void:
 	var part := Sprite2D.new()
 	part.texture = tex
 	part.region_enabled = true
 	part.region_rect = region
 	part.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	part.scale = sprite.scale
-	part.flip_h = sprite.flip_h
+	part.scale = part_scale
+	part.flip_h = sprite.flip_h if sprite != null else (_facing < 0.0)
 	part.z_index = 6
 	parent_node.add_child(part)
 	part.global_position = origin

@@ -41,6 +41,23 @@ func _play_type_animation() -> void:
 		return
 	match item_type:
 		CollectibleType.COIN:
+			if GameManager != null:
+				var coin_tex := GameManager.load_texture_safe("res://assets/ui/realistic_coin_sheet.png")
+				if coin_tex != null:
+					var cf := SpriteFrames.new()
+					if cf.has_animation(&"default"):
+						cf.remove_animation(&"default")
+					cf.add_animation(&"coin")
+					cf.set_animation_speed(&"coin", 7.0)
+					cf.set_animation_loop(&"coin", true)
+					for col in range(4):
+						var at := AtlasTexture.new()
+						at.atlas = coin_tex
+						at.region = Rect2(col * 64, 0, 64, 64)
+						cf.add_frame(&"coin", at)
+					sprite.sprite_frames = cf
+					sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+					sprite.scale = Vector2(0.28, 0.28)
 			sprite.play(&"coin")
 		CollectibleType.GEM:
 			if GameManager != null:
