@@ -53,6 +53,7 @@ func _ready() -> void:
 
 	if GameManager != null:
 		GameManager.health_changed.connect(_on_health_changed)
+		GameManager.lives_changed.connect(_on_lives_changed)
 		GameManager.score_changed.connect(func(_s): _refresh_stats())
 		GameManager.coins_changed.connect(func(_c): _refresh_stats())
 		GameManager.gems_changed.connect(func(_g): _refresh_stats())
@@ -222,6 +223,7 @@ func _refresh_all() -> void:
 	if GameManager == null:
 		return
 	_on_health_changed(GameManager.current_health, GameManager.max_health)
+	_on_lives_changed(GameManager.current_lives, GameManager.max_lives)
 	_refresh_stats()
 	_refresh_avatar()
 	_on_spear_range_changed(GameManager.spear_range)
@@ -263,8 +265,11 @@ func _on_health_changed(cur: int, max_hp: int) -> void:
 	if health_bar != null:
 		health_bar.max_value = max_hp
 		health_bar.value = cur
+
+
+func _on_lives_changed(cur_lives: int, max_lives_val: int) -> void:
 	if health_label != null:
-		health_label.text = "%d / %d" % [cur, max_hp]
+		health_label.text = "%d / %d" % [cur_lives, max_lives_val]
 
 
 func _refresh_stats() -> void:

@@ -16,12 +16,14 @@ signal coins_changed(new_coins: int)
 signal gems_changed(new_gems: int)
 signal special_items_changed(new_count: int)
 signal health_changed(current_health: int, max_health: int)
+signal lives_changed(current_lives: int, max_lives: int)
 signal level_changed(level_id: int)
 signal inventory_changed(inventory: Dictionary)
 signal checkpoint_updated(position: Vector2)
 signal interactable_proximity_changed(in_range: bool)
 signal character_changed(character_id: int)
 signal spear_range_changed(new_range: float)
+signal knife_cooldown_changed(remaining: float, duration: float)
 
 const MAX_LEVELS: int = 3
 const LEVEL_SCENES: Dictionary = {
@@ -111,6 +113,8 @@ var special_items: int = 0
 
 var max_health: int = 5
 var current_health: int = 5
+var max_lives: int = 3
+var current_lives: int = 3
 
 var has_checkpoint: bool = false
 var checkpoint_position: Vector2 = Vector2.ZERO
@@ -177,6 +181,7 @@ func reset_run_state() -> void:
 	gems = 0
 	special_items = 0
 	current_health = max_health
+	current_lives = max_lives
 	has_checkpoint = false
 	checkpoint_position = Vector2.ZERO
 	inventory.clear()
@@ -186,6 +191,7 @@ func reset_run_state() -> void:
 	gems_changed.emit(gems)
 	special_items_changed.emit(special_items)
 	health_changed.emit(current_health, max_health)
+	lives_changed.emit(current_lives, max_lives)
 	inventory_changed.emit(inventory.duplicate())
 
 
@@ -246,6 +252,12 @@ func set_health(new_health: int) -> void:
 func heal(amount: int) -> void:
 	if amount > 0:
 		set_health(current_health + amount)
+
+
+func lose_life() -> int:
+	current_lives = maxi(current_lives - 1, 0)
+	lives_changed.emit(current_lives, max_lives)
+	return current_lives
 
 
 func pause_game() -> void:

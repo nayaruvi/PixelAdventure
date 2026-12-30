@@ -43,6 +43,13 @@ func _play_type_animation() -> void:
 		CollectibleType.COIN:
 			sprite.play(&"coin")
 		CollectibleType.GEM:
+			if GameManager != null:
+				var tex: Texture2D = GameManager.load_texture_safe("res://assets/objects/diamond.png")
+				if tex != null:
+					var sf := SpriteFrames.new()
+					sf.add_animation(&"gem")
+					sf.add_frame(&"gem", tex)
+					sprite.sprite_frames = sf
 			sprite.play(&"gem")
 		CollectibleType.SPECIAL:
 			sprite.play(&"special")

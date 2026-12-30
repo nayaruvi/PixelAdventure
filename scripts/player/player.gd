@@ -45,6 +45,7 @@ const THROWING_KNIFE_SCENE: PackedScene = preload("res://scenes/weapons/throwing
 @export var max_health: int = 5
 @export var attack_damage: int = 1
 @export var attack_cooldown: float = 0.35
+@export var knife_cooldown: float = 3.0
 @export var invincibility_duration: float = 1.0
 @export var hurt_duration: float = 0.24
 @export var knockback_velocity: Vector2 = Vector2(180.0, -190.0)
@@ -70,6 +71,7 @@ var current_health: int = 5
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
+var _knife_cooldown_timer: float = 0.0
 var _invincibility_timer: float = 0.0
 var _hurt_timer: float = 0.0
 var _can_double_jump: bool = true
@@ -165,6 +167,10 @@ func _update_timers(delta: float) -> void:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
 
 	_attack_cooldown_timer = maxf(_attack_cooldown_timer - delta, 0.0)
+	if _knife_cooldown_timer > 0.0:
+		_knife_cooldown_timer = maxf(_knife_cooldown_timer - delta, 0.0)
+		if GameManager != null:
+			GameManager.knife_cooldown_changed.emit(_knife_cooldown_timer, knife_cooldown)
 	_invincibility_timer = maxf(_invincibility_timer - delta, 0.0)
 	if _range_preview_timer > 0.0:
 		_range_preview_timer = maxf(_range_preview_timer - delta, 0.0)
@@ -237,7 +243,7 @@ func _update_drag_aim() -> void:
 func _handle_attack_input() -> void:
 	if current_state == State.ATTACK or _is_dragging_aim:
 		return
-	if Input.is_action_just_pressed("throw_knife") and _attack_cooldown_timer <= 0.0:
+	if Input.is_action_just_pressed("throw_knife") and _attack_cooldown_timer <= 0.0 and _knife_cooldown_timer <= 0.0:
 		if GameManager != null and int(GameManager.inventory.get("throwing_knife", 0)) > 0:
 			_throw_straight_knife()
 			return
@@ -463,6 +469,8 @@ func respawn(spawn_position: Vector2) -> void:
 	_attack_cooldown_timer = 0.0
 	_can_double_jump = true
 	sprite.modulate.a = 1.0
+	if rig != null:
+		rig.modulate.a = 1.0
 	attack_hitbox.monitoring = false
 	hurtbox.monitoring = true
 	if sync_with_game_manager and GameManager != null:
@@ -473,11 +481,12 @@ func respawn(spawn_position: Vector2) -> void:
 
 
 func _update_invincibility_visuals() -> void:
+	var alpha: float = 1.0
 	if _invincibility_timer > 0.0 and current_state != State.DEAD:
-		var blink: float = 0.35 if int(_invincibility_timer * 18.0) % 2 == 0 else 1.0
-		sprite.modulate.a = blink
-	else:
-		sprite.modulate.a = 1.0
+		alpha = 0.35 if int(_invincibility_timer * 18.0) % 2 == 0 else 1.0
+	sprite.modulate.a = alpha
+	if rig != null:
+		rig.modulate.a = alpha
 
 
 func _on_animation_frame_changed() -> void:
@@ -511,7 +520,9 @@ func _on_rig_animation_finished(anim_name: StringName) -> void:
 				_enter_state(State.FALL if velocity.y >= 0.0 else State.JUMP)
 		&"death":
 			if sync_with_game_manager and GameManager != null:
-				GameManager.trigger_game_over()
+				var remaining: int = GameManager.lose_life()
+				if remaining <= 0:
+					GameManager.trigger_game_over()
 
 
 func _scan_attack_overlaps() -> void:
@@ -599,6 +610,9 @@ func _throw_straight_knife() -> void:
 	if THROWING_KNIFE_SCENE == null:
 		return
 	_attack_cooldown_timer = attack_cooldown
+	_knife_cooldown_timer = knife_cooldown
+	if GameManager != null:
+		GameManager.knife_cooldown_changed.emit(_knife_cooldown_timer, knife_cooldown)
 	_enter_state(State.ATTACK)
 	_swing_melee_sword()
 	attack_started.emit()

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/systems/level_base.gd" id="1_sosu1"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/forest_sky.png" id="2_s3gyc"]
 [ext_resource type="Texture2D" path="res://assets/environments/forest_tree.png" id="3_4kgqi"]
-[ext_resource type="Texture2D" path="res://assets/environments/waterfall.png" id="4_gbeqh"]
 [ext_resource type="TileSet" path="res://resources/world_tileset.tres" id="5_1lq5k"]
 [ext_resource type="PackedScene" path="res://scenes/objects/coin.tscn" id="6_d8nvc"]
 [ext_resource type="Script" path="res://scripts/systems/collectible.gd" id="7_vdlhw"]
@@ -75,18 +74,6 @@ texture = ExtResource("3_4kgqi")
 [node name="@Sprite2D@7" type="Sprite2D" parent="Decorations" unique_id=178161974]
 position = Vector2(2100, 264)
 texture = ExtResource("3_4kgqi")
-
-[node name="@Sprite2D@8" type="Sprite2D" parent="Decorations" unique_id=1159856089]
-position = Vector2(900, 140)
-texture = ExtResource("4_gbeqh")
-
-[node name="@Sprite2D@9" type="Sprite2D" parent="Decorations" unique_id=138666184]
-position = Vector2(900, 204)
-texture = ExtResource("4_gbeqh")
-
-[node name="@Sprite2D@10" type="Sprite2D" parent="Decorations" unique_id=1509739635]
-position = Vector2(900, 268)
-texture = ExtResource("4_gbeqh")
 
 [node name="TemplePillarLeft" type="Sprite2D" parent="Decorations"]
 position = Vector2(1156, 256)
@@ -287,7 +274,7 @@ throws_stone = false
 position = Vector2(2160, 260)
 collision_layer = 4
 script = ExtResource("25_boss_gd")
-max_health = 12
+max_health = 25
 move_speed = 45.0
 chase_speed = 78.0
 attack_damage = 2

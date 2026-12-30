@@ -333,19 +333,20 @@ func _apply_custom_sheet_if_set() -> void:
 		var rig_folder := "res://assets/enemies/rig_pandya_boss" if custom_sheet_path.contains("pandya_boss_sheet") else "res://assets/enemies/rig_pandya_sword"
 		var rig_inst := CHARACTER_RIG_SCENE.instantiate() as CharacterRig2D
 		if rig_inst != null:
+			rig_inst.arm_rest_offset = 0.0
 			rig_inst.scale = Vector2(custom_sprite_scale, custom_sprite_scale)
+			var rig_foot: float = 10.0
+			var rig_col := get_node_or_null("CollisionShape2D") as CollisionShape2D
+			if rig_col != null and rig_col.shape is RectangleShape2D:
+				rig_foot = rig_col.position.y + (rig_col.shape as RectangleShape2D).size.y * 0.5
+			rig_inst.position = Vector2(0.0, rig_foot - (14.7 * custom_sprite_scale))
 			add_child(rig_inst)
 			if rig_inst.load_rig_folder(rig_folder):
 				_rig = rig_inst
+				if _rig.back_arm_sprite != null:
+					_rig.back_arm_sprite.z_index = 3
 				_rig.set_facing(_facing)
 				_rig.anim_finished.connect(_on_rig_anim_finished)
-				var sword_tex: Texture2D = GameManager.load_texture_safe("res://assets/weapons/wooden_sword.png")
-				if sword_tex != null:
-					_rig.set_weapon_texture(sword_tex, true)
-					if _rig.weapon_sprite != null:
-						_rig.weapon_sprite.position = Vector2(22.0, 12.0)
-						_rig.weapon_sprite.rotation = -0.2
-						_rig.weapon_sprite.modulate = Color(1.0, 0.86, 0.38, 1.0) if custom_sheet_path.contains("pandya_boss_sheet") else Color(0.86, 0.92, 1.0, 1.0)
 				sprite.visible = false
 				return
 			rig_inst.queue_free()

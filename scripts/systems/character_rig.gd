@@ -5,6 +5,8 @@ class_name CharacterRig2D
 
 signal anim_finished(anim_name: StringName)
 
+@export var arm_rest_offset: float = 0.95
+
 @onready var skeleton: Skeleton2D = $Skeleton2D
 @onready var hip_bone: Bone2D = $Skeleton2D/HipBone
 @onready var back_leg_bone: Bone2D = $Skeleton2D/HipBone/BackLegBone
@@ -34,6 +36,15 @@ func _ready() -> void:
 	if anim_player != null:
 		anim_player.animation_finished.connect(_on_anim_player_finished)
 	play_anim(&"idle")
+
+
+func rebuild_animations() -> void:
+	if anim_player == null:
+		return
+	if anim_player.has_animation_library(&""):
+		anim_player.remove_animation_library(&"")
+	_build_animations()
+	play_anim(current_anim, true)
 
 
 func load_rig_folder(folder_path: String) -> bool:
@@ -105,14 +116,16 @@ func _build_animations() -> void:
 	var p_head := "Skeleton2D/HipBone/TorsoBone/HeadBone"
 	var p_farm := "Skeleton2D/HipBone/TorsoBone/FrontArmBone"
 
-	# 1. IDLE (breathing, arm lowered to natural forward guard)
+	var r: float = arm_rest_offset
+
+	# 1. IDLE (breathing, arm in natural guard)
 	var idle := Animation.new()
 	idle.length = 1.2
 	idle.loop_mode = Animation.LOOP_LINEAR
 	_add_track(idle, p_hip + ":position", [0.0, 0.6, 1.2], [Vector2(0, -28), Vector2(0, -29.5), Vector2(0, -28)])
 	_add_track(idle, p_hip + ":rotation", [0.0, 1.2], [0.0, 0.0])
 	_add_track(idle, p_torso + ":rotation", [0.0, 0.6, 1.2], [0.0, 0.03, 0.0])
-	_add_track(idle, p_farm + ":rotation", [0.0, 0.6, 1.2], [0.55, 0.48, 0.55])
+	_add_track(idle, p_farm + ":rotation", [0.0, 0.6, 1.2], [r, r - 0.07, r])
 	_add_track(idle, p_barm + ":rotation", [0.0, 0.6, 1.2], [0.0, 0.06, 0.0])
 	_add_track(idle, p_fleg + ":rotation", [0.0, 1.2], [0.0, 0.0])
 	_add_track(idle, p_bleg + ":rotation", [0.0, 1.2], [0.0, 0.0])
@@ -127,7 +140,7 @@ func _build_animations() -> void:
 	_add_track(walk, p_hip + ":rotation", [0.0, 0.56], [0.0, 0.0])
 	_add_track(walk, p_fleg + ":rotation", [0.0, 0.14, 0.28, 0.42, 0.56], [0.58, 0.0, -0.58, 0.0, 0.58])
 	_add_track(walk, p_bleg + ":rotation", [0.0, 0.14, 0.28, 0.42, 0.56], [-0.58, 0.0, 0.58, 0.0, -0.58])
-	_add_track(walk, p_farm + ":rotation", [0.0, 0.14, 0.28, 0.42, 0.56], [0.35, 0.55, 0.72, 0.55, 0.35])
+	_add_track(walk, p_farm + ":rotation", [0.0, 0.14, 0.28, 0.42, 0.56], [r - 0.42, r, r + 0.42, r, r - 0.42])
 	_add_track(walk, p_barm + ":rotation", [0.0, 0.14, 0.28, 0.42, 0.56], [0.32, 0.0, -0.32, 0.0, 0.32])
 	_add_track(walk, p_torso + ":rotation", [0.0, 0.28, 0.56], [0.08, 0.12, 0.08])
 	_add_track(walk, p_head + ":rotation", [0.0, 0.56], [-0.05, -0.05])
@@ -141,7 +154,7 @@ func _build_animations() -> void:
 	_add_track(run, p_hip + ":rotation", [0.0, 0.38], [0.0, 0.0])
 	_add_track(run, p_fleg + ":rotation", [0.0, 0.095, 0.19, 0.285, 0.38], [0.85, 0.0, -0.85, 0.0, 0.85])
 	_add_track(run, p_bleg + ":rotation", [0.0, 0.095, 0.19, 0.285, 0.38], [-0.85, 0.0, 0.85, 0.0, -0.85])
-	_add_track(run, p_farm + ":rotation", [0.0, 0.095, 0.19, 0.285, 0.38], [0.25, 0.55, 0.82, 0.55, 0.25])
+	_add_track(run, p_farm + ":rotation", [0.0, 0.095, 0.19, 0.285, 0.38], [r - 0.6, r, r + 0.6, r, r - 0.6])
 	_add_track(run, p_barm + ":rotation", [0.0, 0.095, 0.19, 0.285, 0.38], [0.5, 0.0, -0.5, 0.0, 0.5])
 	_add_track(run, p_torso + ":rotation", [0.0, 0.19, 0.38], [0.18, 0.22, 0.18])
 	_add_track(run, p_head + ":rotation", [0.0, 0.38], [-0.12, -0.12])
@@ -155,7 +168,7 @@ func _build_animations() -> void:
 	_add_track(jmp, p_hip + ":rotation", [0.0, 0.25], [0.0, 0.0])
 	_add_track(jmp, p_fleg + ":rotation", [0.0, 0.25], [0.45, 0.55])
 	_add_track(jmp, p_bleg + ":rotation", [0.0, 0.25], [-0.35, -0.45])
-	_add_track(jmp, p_farm + ":rotation", [0.0, 0.25], [0.35, 0.25])
+	_add_track(jmp, p_farm + ":rotation", [0.0, 0.25], [r - 0.2, r - 0.3])
 	_add_track(jmp, p_torso + ":rotation", [0.0, 0.25], [-0.08, -0.1])
 	lib.add_animation(&"jump", jmp)
 
@@ -167,7 +180,7 @@ func _build_animations() -> void:
 	_add_track(dj, p_hip + ":position", [0.0, 0.14, 0.28], [Vector2(0, -28), Vector2(0, -32), Vector2(0, -29)])
 	_add_track(dj, p_fleg + ":rotation", [0.0, 0.14, 0.28], [0.65, 0.85, 0.45])
 	_add_track(dj, p_bleg + ":rotation", [0.0, 0.14, 0.28], [-0.55, -0.7, -0.35])
-	_add_track(dj, p_farm + ":rotation", [0.0, 0.14, 0.28], [0.45, 0.1, 0.4])
+	_add_track(dj, p_farm + ":rotation", [0.0, 0.14, 0.28], [r - 0.1, r - 0.45, r - 0.15])
 	_add_track(dj, p_torso + ":rotation", [0.0, 0.28], [-0.05, 0.0])
 	lib.add_animation(&"double_jump", dj)
 
@@ -178,7 +191,7 @@ func _build_animations() -> void:
 	_add_track(fall, p_hip + ":rotation", [0.0, 0.3], [0.0, 0.0])
 	_add_track(fall, p_fleg + ":rotation", [0.0, 0.15, 0.3], [0.25, 0.35, 0.25])
 	_add_track(fall, p_bleg + ":rotation", [0.0, 0.15, 0.3], [-0.25, -0.15, -0.25])
-	_add_track(fall, p_farm + ":rotation", [0.0, 0.15, 0.3], [0.3, 0.22, 0.3])
+	_add_track(fall, p_farm + ":rotation", [0.0, 0.15, 0.3], [r - 0.25, r - 0.33, r - 0.25])
 	_add_track(fall, p_torso + ":rotation", [0.0, 0.3], [0.08, 0.08])
 	lib.add_animation(&"fall", fall)
 
@@ -191,7 +204,7 @@ func _build_animations() -> void:
 	_add_track(land, p_torso + ":rotation", [0.0, 0.07, 0.14], [0.16, 0.18, 0.0])
 	_add_track(land, p_fleg + ":rotation", [0.0, 0.14], [0.3, 0.0])
 	_add_track(land, p_bleg + ":rotation", [0.0, 0.14], [-0.3, 0.0])
-	_add_track(land, p_farm + ":rotation", [0.0, 0.14], [0.65, 0.55])
+	_add_track(land, p_farm + ":rotation", [0.0, 0.14], [r + 0.1, r])
 	lib.add_animation(&"land", land)
 
 	# 8. ATTACK (overhead wind-up -> strong forward sword slash -> natural guard)
@@ -199,8 +212,8 @@ func _build_animations() -> void:
 	atk.length = 0.28
 	atk.loop_mode = Animation.LOOP_NONE
 	_add_track(atk, p_hip + ":rotation", [0.0, 0.28], [0.0, 0.0])
-	_add_track(atk, p_farm + ":rotation", [0.0, 0.07, 0.16, 0.28], [-0.55, -0.75, 1.05, 0.55])
-	_add_track(atk, p_barm + ":rotation", [0.0, 0.07, 0.16, 0.28], [0.4, 0.5, -0.4, 0.0])
+	_add_track(atk, p_farm + ":rotation", [0.0, 0.07, 0.16, 0.28], [r - 1.5, r - 1.75, r + 0.25, r])
+	_add_track(atk, p_barm + ":rotation", [0.0, 0.07, 0.16, 0.28], [-0.85, -1.05, 0.95, 0.0])
 	_add_track(atk, p_torso + ":rotation", [0.0, 0.07, 0.16, 0.28], [-0.12, -0.16, 0.22, 0.0])
 	_add_track(atk, p_head + ":rotation", [0.0, 0.16, 0.28], [0.06, -0.1, 0.0])
 	_add_track(atk, p_fleg + ":rotation", [0.0, 0.16, 0.28], [0.15, 0.45, 0.0])
@@ -236,6 +249,6 @@ func _build_animations() -> void:
 func _add_track(anim: Animation, node_path: String, times: Array, values: Array) -> void:
 	var idx := anim.add_track(Animation.TYPE_VALUE)
 	anim.track_set_path(idx, NodePath(node_path))
-	anim.track_set_interpolation_type(idx, Animation.INTERPOLATION_LINEAR)
+	anim.track_set_interpolation_type(idx, Animation.INTERPOLATION_CUBIC)
 	for i in range(times.size()):
 		anim.track_insert_key(idx, float(times[i]), values[i])
