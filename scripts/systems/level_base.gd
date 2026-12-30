@@ -52,16 +52,17 @@ func _ready() -> void:
 
 	var boss := get_node_or_null("Enemies/BossEnemy") as EnemyBase
 	if boss != null:
+		var boss_title: String = "PANDYA BIG KING" if level_id == 1 else "RUIN GUARDIAN"
 		if boss.detection_area != null:
 			boss.detection_area.body_entered.connect(func(body: Node2D):
 				if not _boss_bar_shown and body.is_in_group("player") and game_hud != null:
 					_boss_bar_shown = true
-					game_hud.show_boss_bar(boss)
+					game_hud.show_boss_bar(boss, boss_title)
 			)
 		boss.health_changed.connect(func(_c: int, _m: int):
 			if not _boss_bar_shown and game_hud != null:
 				_boss_bar_shown = true
-				game_hud.show_boss_bar(boss)
+				game_hud.show_boss_bar(boss, boss_title)
 		)
 		boss.died.connect(func(_e):
 			if exit_portal != null:

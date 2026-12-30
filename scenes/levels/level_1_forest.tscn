@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/flying_enemy.gd" id="19_44a6k"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="20_tr2v1"]
 [ext_resource type="Script" path="res://scripts/enemies/patrol_enemy.gd" id="21_6skf8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="24_boss"]
+[ext_resource type="Script" path="res://scripts/enemies/boss_enemy.gd" id="25_boss_gd"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="22_c6d7x"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="23_bhevy"]
 
@@ -37,7 +39,7 @@ repeat_times = 4
 [node name="BGSprite" type="Sprite2D" parent="ParallaxBG" unique_id=1663235744]
 z_index = -10
 position = Vector2(0, -140)
-scale = Vector2(2, 2.8)
+scale = Vector2(0.5, 0.7)
 texture = ExtResource("2_s3gyc")
 centered = false
 
@@ -201,66 +203,154 @@ requires_interact = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1358486072]
 
-[node name="SlimeEnemy" type="CharacterBody2D" parent="Enemies" unique_id=850273343 instance=ExtResource("16_dmuxe")]
-position = Vector2(320, 272)
-collision_layer = 4
-script = ExtResource("17_06vwu")
-max_health = 2
-move_speed = 55.0
-chase_speed = 70.0
-attack_range = 34.0
-
-[node name="@CharacterBody2D@11" type="CharacterBody2D" parent="Enemies" unique_id=586911215 instance=ExtResource("16_dmuxe")]
-position = Vector2(740, 272)
-collision_layer = 4
-script = ExtResource("17_06vwu")
-max_health = 2
-move_speed = 55.0
-chase_speed = 70.0
-attack_range = 34.0
-
-[node name="FlyingEnemy" type="CharacterBody2D" parent="Enemies" unique_id=640978236 instance=ExtResource("18_vyxov")]
-position = Vector2(820, 170)
-collision_layer = 4
-script = ExtResource("19_44a6k")
-max_health = 2
-move_speed = 50.0
-chase_speed = 82.0
-attack_range = 24.0
-score_value = 75
-gravity_scale = 0.0
-patrol_distance = 72.0
-
-[node name="PatrolEnemy" type="CharacterBody2D" parent="Enemies" unique_id=264059065 instance=ExtResource("20_tr2v1")]
-position = Vector2(1260, 270)
+[node name="PandyaSword1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(340, 270)
 collision_layer = 4
 script = ExtResource("21_6skf8")
-move_speed = 55.0
-chase_speed = 90.0
-attack_range = 24.0
-score_value = 100
-patrol_distance = 80.0
-
-[node name="@CharacterBody2D@12" type="CharacterBody2D" parent="Enemies" unique_id=286540530 instance=ExtResource("16_dmuxe")]
-position = Vector2(1700, 272)
-collision_layer = 4
-script = ExtResource("17_06vwu")
-max_health = 2
-move_speed = 55.0
-chase_speed = 70.0
-attack_range = 34.0
-
-[node name="@CharacterBody2D@13" type="CharacterBody2D" parent="Enemies" unique_id=214030049 instance=ExtResource("18_vyxov")]
-position = Vector2(1920, 165)
-collision_layer = 4
-script = ExtResource("19_44a6k")
 max_health = 2
 move_speed = 50.0
-chase_speed = 82.0
-attack_range = 24.0
-score_value = 75
-gravity_scale = 0.0
-patrol_distance = 72.0
+chase_speed = 80.0
+attack_range = 28.0
+score_value = 100
+patrol_distance = 70.0
+custom_sheet_path = "res://assets/enemies/pandya_sword_sheet.png"
+throws_stone = true
+
+[node name="PandyaSpear1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(500, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 55.0
+chase_speed = 85.0
+attack_range = 32.0
+score_value = 100
+patrol_distance = 75.0
+custom_sheet_path = "res://assets/enemies/pandya_spear_sheet.png"
+throws_stone = true
+
+[node name="PandyaSword2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(680, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 50.0
+chase_speed = 80.0
+attack_range = 28.0
+score_value = 100
+patrol_distance = 70.0
+custom_sheet_path = "res://assets/enemies/pandya_sword_sheet.png"
+throws_stone = true
+
+[node name="PandyaSpear2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(860, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 55.0
+chase_speed = 85.0
+attack_range = 32.0
+score_value = 100
+patrol_distance = 75.0
+custom_sheet_path = "res://assets/enemies/pandya_spear_sheet.png"
+throws_stone = true
+
+[node name="PandyaSword3" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1140, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 50.0
+chase_speed = 80.0
+attack_range = 28.0
+score_value = 100
+patrol_distance = 70.0
+custom_sheet_path = "res://assets/enemies/pandya_sword_sheet.png"
+throws_stone = true
+
+[node name="PandyaSpear3" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1300, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 55.0
+chase_speed = 85.0
+attack_range = 32.0
+score_value = 100
+patrol_distance = 75.0
+custom_sheet_path = "res://assets/enemies/pandya_spear_sheet.png"
+throws_stone = true
+
+[node name="PandyaSword4" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1480, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 50.0
+chase_speed = 80.0
+attack_range = 28.0
+score_value = 100
+patrol_distance = 70.0
+custom_sheet_path = "res://assets/enemies/pandya_sword_sheet.png"
+throws_stone = true
+
+[node name="PandyaSpear4" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1650, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 55.0
+chase_speed = 85.0
+attack_range = 32.0
+score_value = 100
+patrol_distance = 75.0
+custom_sheet_path = "res://assets/enemies/pandya_spear_sheet.png"
+throws_stone = true
+
+[node name="PandyaSword5" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1820, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 50.0
+chase_speed = 80.0
+attack_range = 28.0
+score_value = 100
+patrol_distance = 70.0
+custom_sheet_path = "res://assets/enemies/pandya_sword_sheet.png"
+throws_stone = true
+
+[node name="PandyaSpear5" type="CharacterBody2D" parent="Enemies" instance=ExtResource("20_tr2v1")]
+position = Vector2(1960, 270)
+collision_layer = 4
+script = ExtResource("21_6skf8")
+max_health = 2
+move_speed = 55.0
+chase_speed = 85.0
+attack_range = 32.0
+score_value = 100
+patrol_distance = 75.0
+custom_sheet_path = "res://assets/enemies/pandya_spear_sheet.png"
+throws_stone = true
+
+[node name="BossEnemy" type="CharacterBody2D" parent="Enemies" instance=ExtResource("24_boss")]
+position = Vector2(2160, 260)
+collision_layer = 4
+script = ExtResource("25_boss_gd")
+max_health = 12
+move_speed = 45.0
+chase_speed = 78.0
+attack_damage = 2
+attack_range = 38.0
+attack_cooldown = 1.25
+score_value = 1000
+knockback_resistance = 0.8
+patrol_distance = 90.0
+custom_sheet_path = "res://assets/enemies/pandya_boss_sheet.png"
+custom_sprite_scale = 0.68
+throws_stone = true
+stone_throw_range = 260.0
+stone_cooldown = 1.6
 
 [node name="LevelHUD" type="CanvasLayer" parent="." unique_id=613894009]
 

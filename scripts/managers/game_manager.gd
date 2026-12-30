@@ -20,6 +20,8 @@ signal level_changed(level_id: int)
 signal inventory_changed(inventory: Dictionary)
 signal checkpoint_updated(position: Vector2)
 signal interactable_proximity_changed(in_range: bool)
+signal character_changed(character_id: int)
+signal spear_range_changed(new_range: float)
 
 const MAX_LEVELS: int = 3
 const LEVEL_SCENES: Dictionary = {
@@ -37,6 +39,66 @@ const LEVEL_BGM: Dictionary = {
 	2: "res://assets/audio/music/cave_bgm.wav",
 	3: "res://assets/audio/music/ruins_bgm.wav",
 }
+const CHOLA_KINGS: Array[Dictionary] = [
+	{
+		"id": 0,
+		"name": "Rajaraja Chola I",
+		"title": "Emperor of Tanjore",
+		"portrait": "res://assets/characters/chola_kings/king_1_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_1_sheet.png",
+	},
+	{
+		"id": 1,
+		"name": "Rajendra Chola I",
+		"title": "Gangaikonda Conqueror",
+		"portrait": "res://assets/characters/chola_kings/king_2_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_2_sheet.png",
+	},
+	{
+		"id": 2,
+		"name": "Karikala Chola",
+		"title": "Prince of the Tiger Trident",
+		"portrait": "res://assets/characters/chola_kings/king_3_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_3_sheet.png",
+	},
+	{
+		"id": 3,
+		"name": "Aditya Chola I",
+		"title": "Wielder of the Sun Shield",
+		"portrait": "res://assets/characters/chola_kings/king_4_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_4_sheet.png",
+	},
+	{
+		"id": 4,
+		"name": "Parantaka Chola I",
+		"title": "Golden Bow Sovereign",
+		"portrait": "res://assets/characters/chola_kings/king_5_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_5_sheet.png",
+	},
+	{
+		"id": 5,
+		"name": "Kulothunga Chola I",
+		"title": "Guardian of the Realm",
+		"portrait": "res://assets/characters/chola_kings/king_6_portrait.png",
+		"sheet": "res://assets/characters/chola_kings/king_6_sheet.png",
+	},
+]
+const PLAYER_ANIM_SPEC: Array[Dictionary] = [
+	{"name": &"idle", "row": 0, "frames": 4, "speed": 6.0, "loop": true},
+	{"name": &"walk", "row": 1, "frames": 4, "speed": 8.0, "loop": true},
+	{"name": &"run", "row": 2, "frames": 6, "speed": 12.0, "loop": true},
+	{"name": &"jump", "row": 3, "frames": 2, "speed": 10.0, "loop": false},
+	{"name": &"double_jump", "row": 4, "frames": 4, "speed": 16.0, "loop": false},
+	{"name": &"fall", "row": 5, "frames": 2, "speed": 8.0, "loop": true},
+	{"name": &"land", "row": 6, "frames": 2, "speed": 14.0, "loop": false},
+	{"name": &"attack", "row": 7, "frames": 4, "speed": 16.0, "loop": false},
+	{"name": &"hurt", "row": 8, "frames": 2, "speed": 10.0, "loop": false},
+	{"name": &"death", "row": 9, "frames": 4, "speed": 8.0, "loop": false},
+]
+
+var selected_character_id: int = 0
+var spear_range: float = 240.0
+var _sprite_frames_cache: Dictionary = {}
 
 var current_state: GameState = GameState.MENU
 var current_level_id: int = 1
@@ -237,3 +299,71 @@ func continue_saved_game() -> bool:
 	current_health = max_health
 	load_level(current_level_id)
 	return true
+
+
+func set_selected_character(char_id: int) -> void:
+	var clamped: int = clampi(char_id, 0, CHOLA_KINGS.size() - 1)
+	if selected_character_id == clamped:
+		return
+	selected_character_id = clamped
+	character_changed.emit(selected_character_id)
+
+
+func set_spear_range(new_range: float) -> void:
+	var clamped: float = clampf(new_range, 80.0, 500.0)
+	if is_equal_approx(spear_range, clamped):
+		return
+	spear_range = clamped
+	spear_range_changed.emit(spear_range)
+
+
+func get_selected_character() -> Dictionary:
+	return CHOLA_KINGS[clampi(selected_character_id, 0, CHOLA_KINGS.size() - 1)]
+
+
+func get_character_info(char_id: int) -> Dictionary:
+	return CHOLA_KINGS[clampi(char_id, 0, CHOLA_KINGS.size() - 1)]
+
+
+func load_texture_safe(res_path: String) -> Texture2D:
+	if ResourceLoader.exists(res_path):
+		var res := load(res_path)
+		if res is Texture2D:
+			return res
+	var abs_path: String = ProjectSettings.globalize_path(res_path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return null
+
+
+func build_character_sprite_frames(char_id: int = -1) -> SpriteFrames:
+	var cid: int = selected_character_id if char_id < 0 else clampi(char_id, 0, CHOLA_KINGS.size() - 1)
+	if _sprite_frames_cache.has(cid):
+		return _sprite_frames_cache[cid] as SpriteFrames
+
+	var info: Dictionary = get_character_info(cid)
+	var sheet_tex: Texture2D = load_texture_safe(String(info.get("sheet", "")))
+	if sheet_tex == null:
+		return null
+
+	var frames := SpriteFrames.new()
+	if frames.has_animation(&"default"):
+		frames.remove_animation(&"default")
+
+	for spec in PLAYER_ANIM_SPEC:
+		var anim_name: StringName = spec["name"]
+		var row: int = int(spec["row"])
+		var count: int = int(spec["frames"])
+		frames.add_animation(anim_name)
+		frames.set_animation_speed(anim_name, float(spec["speed"]))
+		frames.set_animation_loop(anim_name, bool(spec["loop"]))
+		for col in range(count):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet_tex
+			atlas.region = Rect2(col * 128, row * 128, 128, 128)
+			frames.add_frame(anim_name, atlas)
+
+	_sprite_frames_cache[cid] = frames
+	return frames

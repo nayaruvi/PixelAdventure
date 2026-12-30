@@ -41,7 +41,7 @@ repeat_times = 4
 [node name="BGSprite" type="Sprite2D" parent="ParallaxBG" unique_id=941186870]
 z_index = -10
 position = Vector2(0, -140)
-scale = Vector2(2, 2.8)
+scale = Vector2(1, 1.4)
 texture = ExtResource("2_qnlxo")
 centered = false
 

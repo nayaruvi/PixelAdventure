@@ -4,13 +4,13 @@
 [ext_resource type="SpriteFrames" path="res://resources/player_sprite_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(12, 20)
+size = Vector2(18, 38)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(18, 18)
+size = Vector2(30, 34)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
-size = Vector2(10, 18)
+size = Vector2(16, 36)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
@@ -18,15 +18,24 @@ collision_mask = 1
 script = ExtResource("1_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -4)
+texture_filter = 2
+position = Vector2(0, -31)
+scale = Vector2(0.68, 0.68)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="AttackPivot" type="Node2D" parent="."]
+
+[node name="HeldWeapon" type="Sprite2D" parent="AttackPivot"]
+texture_filter = 2
+position = Vector2(10, -12)
+rotation = -0.32
+scale = Vector2(0.52, 0.52)
 
 [node name="AttackHitbox" type="Area2D" parent="AttackPivot"]
 collision_layer = 0
@@ -34,7 +43,7 @@ collision_mask = 4
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AttackHitbox"]
-position = Vector2(13, -1)
+position = Vector2(20, -10)
 shape = SubResource("RectangleShape2D_attack")
 
 [node name="Hurtbox" type="Area2D" parent="."]
@@ -42,8 +51,19 @@ collision_layer = 0
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_hurtbox")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+
+[node name="RangeLine" type="Line2D" parent="."]
+visible = false
+width = 2.0
+default_color = Color(1, 0.84, 0.28, 0.72)
+
+[node name="RangeMarker" type="Line2D" parent="."]
+visible = false
+width = 2.0
+default_color = Color(1, 0.35, 0.22, 0.88)

@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/character_select.gd" id="1_cs"]
+
+[node name="CharacterSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cs")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.03, 0.48)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Header" type="Label" parent="CenterContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.84, 0.3, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.04, 0.02, 1)
+theme_override_colors/font_outline_color = Color(0.24, 0.12, 0.03, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 17
+text = "CHOOSE YOUR CHOLA KING"
+horizontal_alignment = 1
+
+[node name="SelectedPlaque" type="PanelContainer" parent="CenterContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="SelectedLabel" type="Label" parent="CenterContainer/VBox/SelectedPlaque"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_font_sizes/font_size = 9
+text = "Selected: Rajaraja Chola I — Emperor of Tanjore"
+horizontal_alignment = 1
+
+[node name="KingsGrid" type="GridContainer" parent="CenterContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Actions" type="HBoxContainer" parent="CenterContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 18
+
+[node name="BackBtn" type="Button" parent="CenterContainer/VBox/Actions"]
+custom_minimum_size = Vector2(116, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.68, 1)
+theme_override_font_sizes/font_size = 10
+text = "BACK"
+
+[node name="StartBtn" type="Button" parent="CenterContainer/VBox/Actions"]
+custom_minimum_size = Vector2(156, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.74, 1)
+theme_override_font_sizes/font_size = 10
+text = "START QUEST"

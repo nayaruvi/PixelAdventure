@@ -16,6 +16,7 @@ signal died(enemy: EnemyBase)
 
 const SFX_HIT: String = "res://assets/audio/sfx/enemy_hit.wav"
 const SFX_DIE: String = "res://assets/audio/sfx/enemy_die.wav"
+const ENEMY_STONE_SCENE: PackedScene = preload("res://scenes/weapons/enemy_stone.tscn")
 
 @export_group("Stats")
 @export var max_health: int = 3
@@ -29,6 +30,11 @@ const SFX_DIE: String = "res://assets/audio/sfx/enemy_die.wav"
 @export var gravity_scale: float = 1.0
 @export var patrol_distance: float = 64.0
 @export var contact_damage_enabled: bool = true
+@export var custom_sheet_path: String = ""
+@export var custom_sprite_scale: float = 0.68
+@export var throws_stone: bool = false
+@export var stone_throw_range: float = 210.0
+@export var stone_cooldown: float = 2.2
 
 var current_state: AIState = AIState.PATROL
 var current_health: int = 3
@@ -37,6 +43,7 @@ var _spawn_position: Vector2 = Vector2.ZERO
 var _facing: float = 1.0
 var _target_player: Node2D = null
 var _attack_cooldown_timer: float = 0.0
+var _stone_timer: float = 0.8
 var _hurt_timer: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -57,6 +64,7 @@ func _ready() -> void:
 		hitbox.body_entered.connect(_on_hitbox_body_entered)
 	if sprite != null:
 		sprite.animation_finished.connect(_on_animation_finished)
+		_apply_custom_sheet_if_set()
 
 	_play_anim(&"move")
 
@@ -66,6 +74,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_attack_cooldown_timer = maxf(_attack_cooldown_timer - delta, 0.0)
+	_stone_timer = maxf(_stone_timer - delta, 0.0)
 
 	if not is_zero_approx(gravity_scale) and not is_on_floor():
 		velocity += get_gravity() * gravity_scale * delta
@@ -116,6 +125,9 @@ func _behave_chase(_delta: float) -> void:
 	if dist <= attack_range and _attack_cooldown_timer <= 0.0:
 		_start_attack()
 		return
+	if throws_stone and dist > attack_range and dist <= stone_throw_range and _stone_timer <= 0.0:
+		_throw_stone_at_player()
+		return
 
 	if _is_at_ledge():
 		velocity.x = 0.0
@@ -158,9 +170,12 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> bool:
 	var kb_dir: float = signf(global_position.x - source_position.x)
 	if is_zero_approx(kb_dir):
 		kb_dir = -_facing
-	velocity.x = kb_dir * 140.0 * kb_scale
+	if kb_dir != 0.0:
+		velocity.x = kb_dir * 140.0 * kb_scale
 	if not is_zero_approx(gravity_scale):
 		velocity.y = -110.0 * kb_scale
+
+	_spawn_blood_splash(source_position, amount, current_health <= 0)
 
 	if current_health <= 0:
 		_die()
@@ -257,3 +272,143 @@ func _play_anim(anim_name: StringName) -> void:
 func _play_sfx(path: String, pitch_variance: float = 0.05) -> void:
 	if AudioManager != null:
 		AudioManager.play_sfx(path, pitch_variance)
+
+
+func _throw_stone_at_player() -> void:
+	if ENEMY_STONE_SCENE == null or not _is_player_valid():
+		return
+	_stone_timer = stone_cooldown
+	current_state = AIState.ATTACK
+	_play_anim(&"attack")
+	var stone := ENEMY_STONE_SCENE.instantiate() as EnemyStone
+	if stone == null:
+		return
+	var spawn_pos: Vector2 = global_position + Vector2(_facing * 12.0, -24.0)
+	var target_pos: Vector2 = _target_player.global_position + Vector2(0.0, -12.0)
+	stone.setup(spawn_pos, target_pos, 1, self)
+	var p := get_parent() if get_parent() != null else get_tree().current_scene
+	if p != null:
+		p.add_child(stone)
+
+
+func _apply_custom_sheet_if_set() -> void:
+	if custom_sheet_path.is_empty() or sprite == null or GameManager == null:
+		return
+	var tex: Texture2D = GameManager.load_texture_safe(custom_sheet_path)
+	if tex == null:
+		return
+	var frames := SpriteFrames.new()
+	if frames.has_animation(&"default"):
+		frames.remove_animation(&"default")
+	var specs: Array[Dictionary] = [
+		{"name": &"idle", "row": 0, "frames": 4, "speed": 6.0, "loop": true},
+		{"name": &"move", "row": 1, "frames": 4, "speed": 8.0, "loop": true},
+		{"name": &"attack", "row": 7, "frames": 4, "speed": 12.0, "loop": false},
+		{"name": &"cast", "row": 7, "frames": 4, "speed": 12.0, "loop": false},
+		{"name": &"hurt", "row": 8, "frames": 2, "speed": 10.0, "loop": false},
+		{"name": &"death", "row": 9, "frames": 4, "speed": 8.0, "loop": false},
+	]
+	for spec in specs:
+		var anim: StringName = spec["name"]
+		var row: int = int(spec["row"])
+		var cnt: int = int(spec["frames"])
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, float(spec["speed"]))
+		frames.set_animation_loop(anim, bool(spec["loop"]))
+		for col in range(cnt):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = Rect2(col * 128, row * 128, 128, 128)
+			frames.add_frame(anim, atlas)
+	sprite.sprite_frames = frames
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.scale = Vector2(custom_sprite_scale, custom_sprite_scale)
+	var foot_offset: float = 10.0
+	var col_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col_shape != null and col_shape.shape is RectangleShape2D:
+		foot_offset = col_shape.position.y + (col_shape.shape as RectangleShape2D).size.y * 0.5
+	sprite.position = Vector2(0.0, foot_offset - (60.0 * custom_sprite_scale))
+	sprite.play(&"idle")
+
+
+func _spawn_blood_splash(source_position: Vector2, amount: int, is_kill: bool) -> void:
+	var spray_dir := (global_position - source_position).normalized()
+	if spray_dir.length_squared() < 0.01:
+		spray_dir = Vector2(-_facing, -0.45).normalized()
+	else:
+		spray_dir = (spray_dir + Vector2(0.0, -0.45)).normalized()
+
+	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if parent_node == null:
+		return
+
+	var splash := CPUParticles2D.new()
+	splash.emitting = true
+	splash.one_shot = true
+	splash.explosiveness = 0.95
+	splash.amount = (26 if is_kill else 12) + amount * 3
+	splash.lifetime = 0.5 if is_kill else 0.35
+	splash.direction = spray_dir
+	splash.spread = 65.0 if is_kill else 48.0
+	splash.initial_velocity_min = 70.0
+	splash.initial_velocity_max = 195.0 if is_kill else 140.0
+	splash.gravity = Vector2(0.0, 520.0)
+	splash.scale_amount_min = 1.6
+	splash.scale_amount_max = 3.6 if is_kill else 2.8
+	splash.color = Color(0.76, 0.04, 0.06, 0.95)
+	parent_node.add_child(splash)
+	splash.global_position = global_position + Vector2(0.0, -14.0)
+	get_tree().create_timer(0.65).timeout.connect(func():
+		if is_instance_valid(splash):
+			splash.queue_free()
+	)
+
+	var drop_count: int = 8 if is_kill else 4
+	for _i in range(drop_count):
+		_create_enemy_blood_drop(parent_node, global_position + Vector2(0.0, -14.0), spray_dir)
+
+
+func _create_enemy_blood_drop(parent_node: Node, origin: Vector2, spray_dir: Vector2) -> void:
+	var drop := Polygon2D.new()
+	drop.polygon = PackedVector2Array([
+		Vector2(-1.5, -1.5), Vector2(1.5, -1.5),
+		Vector2(2.0, 1.5), Vector2(-2.0, 1.5),
+	])
+	drop.color = Color(0.68, 0.03, 0.05, 0.95)
+	drop.z_index = 5
+	parent_node.add_child(drop)
+	drop.global_position = origin
+
+	var vel := spray_dir.rotated(randf_range(-0.7, 0.7)) * randf_range(75.0, 185.0)
+	var state := {"vel": vel, "landed": false, "life": 0.0}
+	var timer := Timer.new()
+	timer.wait_time = 0.016
+	timer.autostart = true
+	drop.add_child(timer)
+	timer.timeout.connect(func():
+		if not is_instance_valid(drop):
+			return
+		var dt: float = 0.016
+		state["life"] += dt
+		if not state["landed"]:
+			var v: Vector2 = state["vel"]
+			v.y += 540.0 * dt
+			var prev_p: Vector2 = drop.global_position
+			var next_p: Vector2 = prev_p + v * dt
+			var space := drop.get_world_2d().direct_space_state
+			if space != null:
+				var q := PhysicsRayQueryParameters2D.create(prev_p, next_p, 1)
+				var hit: Dictionary = space.intersect_ray(q)
+				if not hit.is_empty():
+					drop.global_position = Vector2(hit["position"])
+					drop.scale = Vector2(2.2, 0.45)
+					state["landed"] = true
+					state["vel"] = Vector2.ZERO
+					return
+			state["vel"] = v
+			drop.global_position = next_p
+		elif state["life"] > 1.8:
+			drop.modulate.a = clampf(1.0 - (state["life"] - 1.8) / 0.7, 0.0, 1.0)
+		if state["life"] >= 2.5:
+			drop.queue_free()
+	)

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_mm"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/forest_sky.png" id="2_bg"]
-[ext_resource type="PackedScene" path="res://scenes/menus/settings_menu.tscn" id="3_set"]
+[ext_resource type="PackedScene" path="res://scenes/menus/settings_menu.tscn" id="2_set"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="3_inv"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -20,7 +20,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
@@ -31,9 +30,170 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.08, 0.14, 0.42)
+color = Color(0.05, 0.04, 0.08, 0.34)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="TitleCrest" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 8.0
+offset_right = 470.0
+offset_bottom = 88.0
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="TitleCrest"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.04, 0.02, 1)
+theme_override_colors/font_outline_color = Color(0.24, 0.12, 0.03, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "PIXEL ADVENTURE"
+horizontal_alignment = 1
+
+[node name="RibbonBanner" type="PanelContainer" parent="TitleCrest"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="RibbonLabel" type="Label" parent="TitleCrest/RibbonBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.15, 0.03, 0.03, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 9
+text = "THE RISE OF CHOLA EMPIRE"
+horizontal_alignment = 1
+
+[node name="TaglineBanner" type="PanelContainer" parent="TitleCrest"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="TaglineLabel" type="Label" parent="TitleCrest/TaglineBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.8, 0.52, 1)
+theme_override_font_sizes/font_size = 7
+text = "TAMIL HEROIC HISTORY - IN YOUR HANDS"
+horizontal_alignment = 1
+
+[node name="TopRightBar" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 446.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 50.0
+theme_override_constants/separation = 4
+
+[node name="DailyBtn" type="Button" parent="TopRightBar"]
+custom_minimum_size = Vector2(43, 40)
+layout_mode = 2
+focus_mode = 2
+
+[node name="AchieveBtn" type="Button" parent="TopRightBar"]
+custom_minimum_size = Vector2(43, 40)
+layout_mode = 2
+focus_mode = 2
+
+[node name="TopInvBtn" type="Button" parent="TopRightBar"]
+custom_minimum_size = Vector2(43, 40)
+layout_mode = 2
+focus_mode = 2
+
+[node name="SettingsBtn" type="Button" parent="TopRightBar"]
+custom_minimum_size = Vector2(43, 40)
+layout_mode = 2
+focus_mode = 2
+
+[node name="CenterMenu" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 96.0
+offset_right = 445.0
+offset_bottom = 316.0
+theme_override_constants/separation = 6
+
+[node name="PlayBtn" type="Button" parent="CenterMenu"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+focus_mode = 2
+
+[node name="ContinueBtn" type="Button" parent="CenterMenu"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+focus_mode = 2
+
+[node name="LevelsBtn" type="Button" parent="CenterMenu"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+focus_mode = 2
+
+[node name="HeroesBtn" type="Button" parent="CenterMenu"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+focus_mode = 2
+
+[node name="InventoryBtn" type="Button" parent="CenterMenu"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+focus_mode = 2
+
+[node name="HeroShowcase" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 472.0
+offset_top = 104.0
+offset_right = 626.0
+offset_bottom = 296.0
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="HeroPortrait" type="TextureRect" parent="HeroShowcase"]
+texture_filter = 2
+custom_minimum_size = Vector2(140, 156)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeroNamePlaque" type="PanelContainer" parent="HeroShowcase"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="HeroNameLabel" type="Label" parent="HeroShowcase/HeroNamePlaque"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 8
+text = "RAJARAJA CHOLA I"
+horizontal_alignment = 1
+
+[node name="BottomPlaque" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 326.0
+offset_right = 445.0
+offset_bottom = 350.0
+
+[node name="MottoLabel" type="Label" parent="BottomPlaque"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.8, 0.52, 1)
+theme_override_font_sizes/font_size = 8
+text = "GLORY OF THE CHOLAS - OUR PRIDE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuitBtn" type="Button" parent="."]
+layout_mode = 0
+offset_left = 532.0
+offset_top = 322.0
+offset_right = 628.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 10
+text = "EXIT GAME"
+
+[node name="InfoPopup" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,72 +201,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="TitleBox" type="Control" parent="CenterContainer/VBox"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-
-[node name="TitleLabel" type="Label" parent="CenterContainer/VBox/TitleBox"]
+[node name="Dimmer" type="ColorRect" parent="InfoPopup"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 34.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
-theme_override_colors/font_shadow_color = Color(0.08, 0.06, 0.14, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 24
-text = "PIXEL ADVENTURE"
-horizontal_alignment = 1
-
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/VBox/TitleBox"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -18.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.76, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 10
-text = "A Fantasy Platformer Quest"
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.07, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="InfoPopup"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -72.0
+offset_right = 150.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="InfoPopup/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PopupTitle" type="Label" parent="InfoPopup/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 13
+text = "ROYAL DECREE"
 horizontal_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="CenterContainer/VBox"]
+[node name="PopupBody" type="Label" parent="InfoPopup/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.92, 0.92, 0.96, 1)
+theme_override_font_sizes/font_size = 9
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
-[node name="ContinueBtn" type="Button" parent="CenterContainer/VBox/Buttons"]
+[node name="PopupCloseBtn" type="Button" parent="InfoPopup/Panel/VBox"]
+custom_minimum_size = Vector2(90, 24)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Continue"
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 10
+text = "Close"
 
-[node name="PlayBtn" type="Button" parent="CenterContainer/VBox/Buttons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "New Game"
+[node name="SettingsMenu" parent="." instance=ExtResource("2_set")]
+visible = false
+layout_mode = 1
 
-[node name="LevelsBtn" type="Button" parent="CenterContainer/VBox/Buttons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Level Select"
-
-[node name="SettingsBtn" type="Button" parent="CenterContainer/VBox/Buttons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Settings"
-
-[node name="QuitBtn" type="Button" parent="CenterContainer/VBox/Buttons"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Quit"
-
-[node name="SettingsMenu" parent="." instance=ExtResource("3_set")]
+[node name="InventoryPanel" parent="." instance=ExtResource("3_inv")]
 visible = false
 layout_mode = 1

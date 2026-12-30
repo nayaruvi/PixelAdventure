@@ -12,59 +12,197 @@ process_mode = 3
 layer = 10
 script = ExtResource("1_hud")
 
-[node name="TopBar" type="PanelContainer" parent="."]
-offset_left = 8.0
-offset_top = 6.0
-offset_right = 632.0
-offset_bottom = 32.0
+[node name="UserCard" type="PanelContainer" parent="."]
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 186.0
+offset_bottom = 86.0
 
-[node name="HBox" type="HBoxContainer" parent="TopBar"]
+[node name="VBox" type="VBoxContainer" parent="UserCard"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 3
 
-[node name="LevelLabel" type="Label" parent="TopBar/HBox"]
+[node name="TopRow" type="HBoxContainer" parent="UserCard/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
-theme_override_font_sizes/font_size = 10
-text = "Enchanted Forest"
+theme_override_constants/separation = 6
 
-[node name="HealthBar" type="ProgressBar" parent="TopBar/HBox"]
-custom_minimum_size = Vector2(72, 12)
+[node name="AvatarFrame" type="PanelContainer" parent="UserCard/VBox/TopRow"]
+custom_minimum_size = Vector2(46, 48)
 layout_mode = 2
 size_flags_vertical = 4
+
+[node name="AvatarIcon" type="TextureRect" parent="UserCard/VBox/TopRow/AvatarFrame"]
+texture_filter = 2
+custom_minimum_size = Vector2(42, 44)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoCol" type="VBoxContainer" parent="UserCard/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="KingNameLabel" type="Label" parent="UserCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 8
+text = "RAJARAJA CHOLA I"
+
+[node name="HpRow" type="HBoxContainer" parent="UserCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HeartIcon" type="TextureRect" parent="UserCard/VBox/TopRow/InfoCol/HpRow"]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthLabel" type="Label" parent="UserCard/VBox/TopRow/InfoCol/HpRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 8
+text = "5 / 5"
+
+[node name="CoinRow" type="HBoxContainer" parent="UserCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CoinIcon" type="TextureRect" parent="UserCard/VBox/TopRow/InfoCol/CoinRow"]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinsLabel" type="Label" parent="UserCard/VBox/TopRow/InfoCol/CoinRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.72, 1)
+theme_override_font_sizes/font_size = 8
+text = "0"
+
+[node name="GemRow" type="HBoxContainer" parent="UserCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="GemIcon" type="TextureRect" parent="UserCard/VBox/TopRow/InfoCol/GemRow"]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GemsLabel" type="Label" parent="UserCard/VBox/TopRow/InfoCol/GemRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "0"
+
+[node name="BottomRow" type="HBoxContainer" parent="UserCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ShieldIcon" type="TextureRect" parent="UserCard/VBox/BottomRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LevelCol" type="VBoxContainer" parent="UserCard/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="LevelLabel" type="Label" parent="UserCard/VBox/BottomRow/LevelCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 7
+text = "LEVEL 1 - Enchanted Forest"
+
+[node name="HealthBar" type="ProgressBar" parent="UserCard/VBox/BottomRow/LevelCol"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
 max_value = 5.0
 value = 5.0
 show_percentage = false
 
-[node name="HealthLabel" type="Label" parent="TopBar/HBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "HP 5/5"
+[node name="TopRightBar" type="PanelContainer" parent="."]
+offset_left = 414.0
+offset_top = 4.0
+offset_right = 634.0
+offset_bottom = 28.0
 
-[node name="StatsLabel" type="Label" parent="TopBar/HBox"]
+[node name="HBox" type="HBoxContainer" parent="TopRightBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StatsLabel" type="Label" parent="TopRightBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
-text = "Coins: 0  Gems: 0  Relics: 0  Score: 0"
+theme_override_colors/font_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_font_sizes/font_size = 8
+text = "Relics: 0  Score: 0"
 horizontal_alignment = 1
 
-[node name="BagBtn" type="Button" parent="TopBar/HBox"]
+[node name="BagBtn" type="Button" parent="TopRightBar/HBox"]
+custom_minimum_size = Vector2(44, 18)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.9, 0.62, 1)
+theme_override_font_sizes/font_size = 8
 text = "[I] Bag"
 
-[node name="PauseHint" type="Label" parent="TopBar/HBox"]
+[node name="PauseHint" type="Label" parent="TopRightBar/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 8
 text = "[Esc] Pause"
+
+[node name="RangeBox" type="PanelContainer" parent="."]
+offset_left = 454.0
+offset_top = 31.0
+offset_right = 634.0
+offset_bottom = 52.0
+
+[node name="HBox" type="HBoxContainer" parent="RangeBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RangeTitle" type="Label" parent="RangeBox/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 7
+text = "Eetti Range"
+
+[node name="RangeSlider" type="HSlider" parent="RangeBox/HBox"]
+custom_minimum_size = Vector2(82, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+min_value = 80.0
+max_value = 500.0
+step = 10.0
+value = 240.0
+
+[node name="RangeValue" type="Label" parent="RangeBox/HBox"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 7
+text = "240"
+horizontal_alignment = 2
 
 [node name="BossBox" type="PanelContainer" parent="."]
 visible = false
-offset_left = 190.0
-offset_top = 36.0
-offset_right = 450.0
-offset_bottom = 66.0
+offset_left = 200.0
+offset_top = 34.0
+offset_right = 440.0
+offset_bottom = 64.0
 
 [node name="VBox" type="VBoxContainer" parent="BossBox"]
 layout_mode = 2

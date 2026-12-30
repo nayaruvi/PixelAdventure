@@ -27,6 +27,7 @@ const SFX_LAND: String = "res://assets/audio/sfx/land.wav"
 const SFX_ATTACK: String = "res://assets/audio/sfx/attack.wav"
 const SFX_HURT: String = "res://assets/audio/sfx/hurt.wav"
 const SFX_DEATH: String = "res://assets/audio/sfx/death.wav"
+const EETTI_SPEAR_SCENE: PackedScene = preload("res://scenes/weapons/eetti_spear.tscn")
 
 @export_group("Movement")
 @export var walk_speed: float = 140.0
@@ -48,6 +49,14 @@ const SFX_DEATH: String = "res://assets/audio/sfx/death.wav"
 @export var knockback_velocity: Vector2 = Vector2(180.0, -190.0)
 @export var sync_with_game_manager: bool = true
 
+@export_group("Eetti Spear")
+@export var equipped_weapon: String = "eetti"
+@export_range(60.0, 600.0, 10.0) var spear_range: float = 240.0
+@export var spear_speed: float = 440.0
+@export var spear_damage: int = 3
+@export var spear_gravity: float = 160.0
+@export var show_range_indicator: bool = true
+
 @export_group("Camera Limits")
 @export var camera_limit_left: int = -100000
 @export var camera_limit_top: int = -100000
@@ -66,10 +75,21 @@ var _can_double_jump: bool = true
 var _was_on_floor: bool = false
 var _facing: float = 1.0
 var _hit_targets: Array[Node] = []
+var _range_preview_timer: float = 0.0
+var _is_aiming_spear: bool = false
+var _is_dragging_aim: bool = false
+var _drag_aim_dir: Vector2 = Vector2.RIGHT
+var _drag_throw_range: float = 240.0
+var _pending_throw_vel: Vector2 = Vector2.ZERO
+var _pending_throw_range: float = 0.0
+var _spear_thrown_this_attack: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var attack_hitbox: Area2D = $AttackPivot/AttackHitbox
+@onready var held_weapon: Sprite2D = get_node_or_null("AttackPivot/HeldWeapon") as Sprite2D
+@onready var range_line: Line2D = get_node_or_null("RangeLine") as Line2D
+@onready var range_marker: Line2D = get_node_or_null("RangeMarker") as Line2D
 @onready var hurtbox: Area2D = $Hurtbox
 @onready var camera: Camera2D = $Camera2D
 
@@ -90,6 +110,12 @@ func _ready() -> void:
 
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_animation_frame_changed)
+	if GameManager != null:
+		GameManager.character_changed.connect(_on_character_changed)
+		GameManager.spear_range_changed.connect(_on_game_manager_spear_range_changed)
+		spear_range = GameManager.spear_range
+	apply_selected_character()
+	_setup_eetti_visuals()
 	_enter_state(State.IDLE)
 
 
@@ -135,6 +161,14 @@ func _update_timers(delta: float) -> void:
 
 	_attack_cooldown_timer = maxf(_attack_cooldown_timer - delta, 0.0)
 	_invincibility_timer = maxf(_invincibility_timer - delta, 0.0)
+	if _range_preview_timer > 0.0:
+		_range_preview_timer = maxf(_range_preview_timer - delta, 0.0)
+		_update_range_indicator()
+	elif not _is_aiming_spear and not _is_dragging_aim:
+		_hide_range_indicator()
+
+	if held_weapon != null:
+		held_weapon.visible = (equipped_weapon == "eetti" and current_state != State.DEAD and current_state != State.ATTACK)
 
 	if current_state == State.HURT:
 		_hurt_timer = maxf(_hurt_timer - delta, 0.0)
@@ -147,9 +181,57 @@ func _apply_gravity(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 
-func _handle_attack_input() -> void:
-	if current_state == State.ATTACK:
+func _unhandled_input(event: InputEvent) -> void:
+	if equipped_weapon != "eetti" or current_state in [State.DEAD, State.HURT]:
 		return
+	if GameManager != null and GameManager.current_state != GameManager.GameState.PLAYING:
+		return
+
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and current_state != State.ATTACK and _attack_cooldown_timer <= 0.0:
+			_is_dragging_aim = true
+			_update_drag_aim()
+			get_viewport().set_input_as_handled()
+		elif not event.pressed and _is_dragging_aim:
+			_update_drag_aim()
+			_is_dragging_aim = false
+			_pending_throw_vel = _drag_aim_dir * spear_speed + Vector2(0.0, -20.0)
+			_pending_throw_range = _drag_throw_range
+			start_attack()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _is_dragging_aim:
+		_update_drag_aim()
+		get_viewport().set_input_as_handled()
+
+
+func _update_drag_aim() -> void:
+	var origin: Vector2 = global_position + Vector2(0.0, -14.0)
+	var delta_vec: Vector2 = get_global_mouse_position() - origin
+	var dist: float = delta_vec.length()
+	if dist < 12.0:
+		_drag_aim_dir = Vector2(_facing, -0.06).normalized()
+		_drag_throw_range = spear_range
+	else:
+		_drag_aim_dir = delta_vec.normalized()
+		_drag_throw_range = clampf(dist, 80.0, spear_range)
+		if absf(_drag_aim_dir.x) > 0.05:
+			_set_facing(signf(_drag_aim_dir.x))
+	if show_range_indicator:
+		_update_range_indicator(_drag_aim_dir * spear_speed + Vector2(0.0, -20.0), _drag_throw_range)
+
+
+func _handle_attack_input() -> void:
+	if current_state == State.ATTACK or _is_dragging_aim:
+		return
+	if equipped_weapon == "eetti" and show_range_indicator:
+		if Input.is_action_pressed("attack") and _attack_cooldown_timer <= 0.0:
+			_is_aiming_spear = true
+			_update_range_indicator()
+			return
+		if _is_aiming_spear and Input.is_action_just_released("attack"):
+			_is_aiming_spear = false
+			start_attack()
+			return
 	if Input.is_action_just_pressed("attack") and _attack_cooldown_timer <= 0.0:
 		start_attack()
 
@@ -160,8 +242,17 @@ func start_attack() -> void:
 	if _attack_cooldown_timer > 0.0:
 		return
 
+	_is_aiming_spear = false
+	_is_dragging_aim = false
 	_attack_cooldown_timer = attack_cooldown
 	_hit_targets.clear()
+	_spear_thrown_this_attack = false
+	if equipped_weapon == "eetti" and show_range_indicator:
+		_range_preview_timer = 0.4
+		if _pending_throw_vel != Vector2.ZERO:
+			_update_range_indicator(_pending_throw_vel, _pending_throw_range)
+		else:
+			_update_range_indicator()
 	_enter_state(State.ATTACK)
 	attack_started.emit()
 	_play_sfx(SFX_ATTACK, 0.06)
@@ -298,6 +389,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> bool:
 	if is_zero_approx(kb_dir):
 		kb_dir = -_facing
 	velocity = Vector2(kb_dir * knockback_velocity.x, knockback_velocity.y)
+	_spawn_blood_splash(source_position, amount)
 
 	attack_hitbox.set_deferred("monitoring", false)
 
@@ -363,6 +455,9 @@ func _on_animation_frame_changed() -> void:
 	attack_hitbox.monitoring = active
 	if active:
 		_scan_attack_overlaps()
+		if equipped_weapon == "eetti" and not _spear_thrown_this_attack:
+			_spear_thrown_this_attack = true
+			_throw_eetti_spear()
 
 
 func _on_animation_finished() -> void:
@@ -439,6 +534,101 @@ func _apply_camera_limits() -> void:
 	camera.limit_bottom = camera_limit_bottom
 
 
+func _setup_eetti_visuals() -> void:
+	if held_weapon != null and GameManager != null:
+		var tex := GameManager.load_texture_safe("res://assets/weapons/eetti_spear.png")
+		if tex != null:
+			held_weapon.texture = tex
+	_hide_range_indicator()
+
+
+func _throw_eetti_spear() -> void:
+	if EETTI_SPEAR_SCENE == null:
+		return
+	var spear := EETTI_SPEAR_SCENE.instantiate() as EettiSpear
+	if spear == null:
+		return
+	var spawn_pos: Vector2 = global_position + Vector2(_facing * 18.0, -14.0)
+	var use_range: float = _pending_throw_range if _pending_throw_range > 0.0 else spear_range
+	spear.setup(spawn_pos, _facing, spear_speed, use_range, spear_damage, spear_gravity, self, _pending_throw_vel)
+	_pending_throw_vel = Vector2.ZERO
+	_pending_throw_range = 0.0
+	var target_parent: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if target_parent != null:
+		target_parent.add_child(spear)
+
+
+func _on_game_manager_spear_range_changed(new_range: float) -> void:
+	set_spear_range(new_range)
+
+
+func set_spear_range(new_range: float) -> void:
+	spear_range = clampf(new_range, 80.0, 500.0)
+	if _is_aiming_spear or _is_dragging_aim or _range_preview_timer > 0.0:
+		_update_range_indicator()
+
+
+func _update_range_indicator(custom_vel: Vector2 = Vector2.ZERO, custom_range: float = -1.0) -> void:
+	if range_line == null or range_marker == null:
+		return
+	range_line.visible = true
+	range_marker.visible = true
+
+	var active_range: float = custom_range if custom_range > 0.0 else spear_range
+	var start_local := Vector2(_facing * 18.0, -14.0)
+	var vel: Vector2 = custom_vel if custom_vel != Vector2.ZERO else Vector2(_facing * spear_speed, -28.0)
+	var pts := PackedVector2Array([start_local])
+	var pos := start_local
+	var traveled := 0.0
+	var dt := 0.03
+	var steps := 0
+	while traveled < active_range and steps < 45:
+		vel.y += spear_gravity * dt
+		var step := vel * dt
+		if traveled + step.length() > active_range:
+			var remain: float = active_range - traveled
+			pos += step.normalized() * remain
+			pts.append(pos)
+			break
+		pos += step
+		traveled += step.length()
+		pts.append(pos)
+		steps += 1
+	range_line.points = pts
+
+	# Draw kill-range target ring at the end of the Eetti trajectory
+	var ring := PackedVector2Array()
+	var radius := 8.0
+	for i in range(13):
+		var a := (float(i) / 12.0) * TAU
+		ring.append(pos + Vector2(cos(a), sin(a)) * radius)
+	range_marker.points = ring
+
+
+func _hide_range_indicator() -> void:
+	if range_line != null:
+		range_line.visible = false
+	if range_marker != null:
+		range_marker.visible = false
+
+
+func apply_selected_character() -> void:
+	if GameManager == null or sprite == null:
+		return
+	var frames: SpriteFrames = GameManager.build_character_sprite_frames(GameManager.selected_character_id)
+	if frames != null:
+		var prev_anim: StringName = sprite.animation
+		sprite.sprite_frames = frames
+		if frames.has_animation(prev_anim):
+			sprite.play(prev_anim)
+		elif frames.has_animation(&"idle"):
+			sprite.play(&"idle")
+
+
+func _on_character_changed(_char_id: int) -> void:
+	apply_selected_character()
+
+
 func get_state_name() -> String:
 	return State.keys()[current_state]
 
@@ -446,3 +636,95 @@ func get_state_name() -> String:
 func _play_sfx(path: String, pitch_variance: float = 0.05, volume_db: float = 0.0) -> void:
 	if AudioManager != null:
 		AudioManager.play_sfx(path, pitch_variance, volume_db)
+
+
+func _spawn_blood_splash(source_position: Vector2, amount: int = 1) -> void:
+	var spray_dir := (global_position - source_position).normalized()
+	if spray_dir.length_squared() < 0.01:
+		spray_dir = Vector2(-_facing, -0.4).normalized()
+	else:
+		spray_dir = (spray_dir + Vector2(0.0, -0.45)).normalized()
+
+	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if parent_node == null:
+		return
+
+	# Fine crimson mist & droplet spray
+	var splash := CPUParticles2D.new()
+	splash.emitting = true
+	splash.one_shot = true
+	splash.explosiveness = 0.95
+	splash.amount = clampi(14 + amount * 6, 14, 32)
+	splash.lifetime = 0.45
+	splash.direction = spray_dir
+	splash.spread = 52.0
+	splash.initial_velocity_min = 65.0
+	splash.initial_velocity_max = 175.0
+	splash.gravity = Vector2(0.0, 520.0)
+	splash.scale_amount_min = 1.6
+	splash.scale_amount_max = 3.4
+	splash.color = Color(0.76, 0.04, 0.06, 0.95)
+	parent_node.add_child(splash)
+	splash.global_position = global_position + Vector2(0.0, -10.0)
+	get_tree().create_timer(0.6).timeout.connect(func():
+		if is_instance_valid(splash):
+			splash.queue_free()
+	)
+
+	# Physical blood drops that arc under gravity and splat onto the ground
+	var drop_count: int = clampi(5 + amount * 2, 5, 11)
+	for _i in range(drop_count):
+		var drop := _create_blood_drop(parent_node, global_position + Vector2(0.0, -10.0), spray_dir)
+		if drop == null:
+			break
+
+
+func _create_blood_drop(parent_node: Node, origin: Vector2, spray_dir: Vector2) -> Node2D:
+	var drop := Polygon2D.new()
+	drop.polygon = PackedVector2Array([
+		Vector2(-1.5, -1.5), Vector2(1.5, -1.5),
+		Vector2(2.0, 1.5), Vector2(-2.0, 1.5),
+	])
+	drop.color = Color(0.68, 0.03, 0.05, 0.95)
+	drop.z_index = 5
+	parent_node.add_child(drop)
+	drop.global_position = origin
+
+	var angle_offset: float = randf_range(-0.65, 0.65)
+	var speed: float = randf_range(75.0, 175.0)
+	var vel := spray_dir.rotated(angle_offset) * speed
+	var state := {"vel": vel, "landed": false, "life": 0.0}
+
+	var timer := Timer.new()
+	timer.wait_time = 0.016
+	timer.autostart = true
+	drop.add_child(timer)
+	timer.timeout.connect(func():
+		if not is_instance_valid(drop):
+			return
+		var dt: float = 0.016
+		state["life"] += dt
+		if not state["landed"]:
+			var v: Vector2 = state["vel"]
+			v.y += 540.0 * dt
+			var prev_p: Vector2 = drop.global_position
+			var next_p: Vector2 = prev_p + v * dt
+			var space := drop.get_world_2d().direct_space_state
+			if space != null:
+				var q := PhysicsRayQueryParameters2D.create(prev_p, next_p, 1)
+				var hit: Dictionary = space.intersect_ray(q)
+				if not hit.is_empty():
+					drop.global_position = Vector2(hit["position"])
+					drop.scale = Vector2(2.2, 0.45)
+					state["landed"] = true
+					state["vel"] = Vector2.ZERO
+					return
+			state["vel"] = v
+			drop.global_position = next_p
+		else:
+			if state["life"] > 1.8:
+				drop.modulate.a = clampf(1.0 - (state["life"] - 1.8) / 0.7, 0.0, 1.0)
+		if state["life"] >= 2.5:
+			drop.queue_free()
+	)
+	return drop
