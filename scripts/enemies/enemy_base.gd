@@ -46,6 +46,7 @@ var _target_player: Node2D = null
 var _attack_cooldown_timer: float = 0.0
 var _stone_timer: float = 0.8
 var _hurt_timer: float = 0.0
+var _turn_cooldown: float = 0.0
 var _dismembered_on_death: bool = false
 var _rig: CharacterRig2D = null
 
@@ -78,6 +79,7 @@ func _physics_process(delta: float) -> void:
 
 	_attack_cooldown_timer = maxf(_attack_cooldown_timer - delta, 0.0)
 	_stone_timer = maxf(_stone_timer - delta, 0.0)
+	_turn_cooldown = maxf(_turn_cooldown - delta, 0.0)
 
 	if not is_zero_approx(gravity_scale) and not is_on_floor():
 		velocity += get_gravity() * gravity_scale * delta
@@ -107,14 +109,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _behave_patrol(_delta: float) -> void:
+	if _turn_cooldown <= 0.0:
+		if _is_blocked_by_wall() or _is_at_ledge():
+			_flip_direction()
+			_turn_cooldown = 0.35
+		elif absf(global_position.x - _spawn_position.x) > patrol_distance:
+			if signf(global_position.x - _spawn_position.x) == _facing:
+				_flip_direction()
+				_turn_cooldown = 0.35
+
 	velocity.x = _facing * move_speed
 	_play_anim(&"move")
-
-	if is_on_wall() or _is_at_ledge():
-		_flip_direction()
-	elif absf(global_position.x - _spawn_position.x) > patrol_distance:
-		if signf(global_position.x - _spawn_position.x) == _facing:
-			_flip_direction()
 
 
 func _behave_chase(_delta: float) -> void:
@@ -132,7 +137,7 @@ func _behave_chase(_delta: float) -> void:
 		_throw_stone_at_player()
 		return
 
-	if _is_at_ledge():
+	if _is_at_ledge() or _is_blocked_by_wall():
 		velocity.x = 0.0
 		_play_anim(&"idle")
 	else:
@@ -300,6 +305,12 @@ func _set_facing(dir: float) -> void:
 
 func _flip_direction() -> void:
 	_set_facing(-_facing)
+
+
+func _is_blocked_by_wall() -> bool:
+	if not is_on_wall():
+		return false
+	return get_wall_normal().x * _facing < -0.2
 
 
 func _is_at_ledge() -> bool:

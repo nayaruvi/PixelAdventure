@@ -177,7 +177,7 @@ func _update_timers(delta: float) -> void:
 	if _knife_cooldown_timer > 0.0:
 		_knife_cooldown_timer = maxf(_knife_cooldown_timer - delta, 0.0)
 		if GameManager != null:
-			GameManager.knife_cooldown_changed.emit(_knife_cooldown_timer, knife_cooldown)
+			GameManager.emit_knife_cooldown(_knife_cooldown_timer, knife_cooldown)
 	_invincibility_timer = maxf(_invincibility_timer - delta, 0.0)
 	if _range_preview_timer > 0.0:
 		_range_preview_timer = maxf(_range_preview_timer - delta, 0.0)
@@ -656,7 +656,7 @@ func _throw_straight_knife() -> void:
 	_attack_cooldown_timer = attack_cooldown
 	_knife_cooldown_timer = knife_cooldown
 	if GameManager != null:
-		GameManager.knife_cooldown_changed.emit(_knife_cooldown_timer, knife_cooldown)
+		GameManager.emit_knife_cooldown(_knife_cooldown_timer, knife_cooldown)
 	_enter_state(State.ATTACK)
 	_swing_melee_sword()
 	attack_started.emit()
@@ -748,15 +748,30 @@ func _hide_range_indicator() -> void:
 func apply_selected_character() -> void:
 	if GameManager == null:
 		return
-	if rig != null and GameManager.selected_character_id < 3:
+	if rig != null:
+		var info: Dictionary = GameManager.get_selected_character()
+		var sheet_path: String = String(info.get("sheet", ""))
+		var is_queen: bool = sheet_path.contains("queen_")
 		var folder := "res://assets/characters/chola_kings/rig_king_%d" % (GameManager.selected_character_id + 1)
+		if is_queen:
+			var q_num: String = sheet_path.get_file().get_basename().replace("queen_", "").replace("_sheet", "")
+			folder = "res://assets/characters/chola_kings/rig_queen_%s" % q_num
 		if rig.load_rig_folder(folder):
 			_use_rig = true
 			rig.visible = true
+			rig.arm_rest_offset = 0.0 if is_queen else 0.95
+			rig.rebuild_animations()
 			if sprite != null:
 				sprite.visible = false
 			var w_path: String = "res://assets/weapons/eetti_spear.png" if equipped_weapon == "eetti" else "res://assets/weapons/wooden_sword.png"
 			rig.set_weapon_texture(GameManager.load_texture_safe(w_path), true)
+			if rig.weapon_sprite != null:
+				if is_queen:
+					rig.weapon_sprite.position = Vector2(18.0, 22.0)
+					rig.weapon_sprite.rotation = -0.2
+				else:
+					rig.weapon_sprite.position = Vector2(34.0, -8.0)
+					rig.weapon_sprite.rotation = -0.35
 			return
 	_use_rig = false
 	if rig != null:

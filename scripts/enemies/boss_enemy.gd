@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _on_boss_hp_changed(cur: int, max_hp: int) -> void:
 	boss_health_changed.emit(cur, max_hp)
-	if not _phase_two and cur <= max_hp / 2 and cur > 0:
+	if not _phase_two and cur <= int(max_hp * 0.5) and cur > 0:
 		_phase_two = true
 		chase_speed *= 1.35
 		attack_cooldown *= 0.75
@@ -43,8 +43,12 @@ func _behave_chase(_delta: float) -> void:
 		_start_attack()
 		return
 
-	velocity.x = _facing * chase_speed
-	_play_anim(&"run" if _rig != null else &"move")
+	if _is_blocked_by_wall() or _is_at_ledge():
+		velocity.x = 0.0
+		_play_anim(&"idle")
+	else:
+		velocity.x = _facing * chase_speed
+		_play_anim(&"run" if _rig != null else &"move")
 
 
 func _perform_attack() -> void:

@@ -15,6 +15,8 @@ rest = Transform2D(1, 0, 0, 1, 0, -28)
 [node name="BackLegBone" type="Bone2D" parent="Skeleton2D/HipBone"]
 position = Vector2(-6, 2)
 rest = Transform2D(1, 0, 0, 1, -6, 2)
+length = 16.0
+auto_calculate_length_and_angle = false
 
 [node name="BackLegSprite" type="Sprite2D" parent="Skeleton2D/HipBone/BackLegBone"]
 z_index = -1
@@ -23,6 +25,8 @@ position = Vector2(6, -18)
 [node name="FrontLegBone" type="Bone2D" parent="Skeleton2D/HipBone"]
 position = Vector2(6, 2)
 rest = Transform2D(1, 0, 0, 1, 6, 2)
+length = 16.0
+auto_calculate_length_and_angle = false
 
 [node name="FrontLegSprite" type="Sprite2D" parent="Skeleton2D/HipBone/FrontLegBone"]
 z_index = 1
@@ -31,6 +35,8 @@ position = Vector2(-6, -18)
 [node name="BackArmBone" type="Bone2D" parent="Skeleton2D/HipBone"]
 position = Vector2(-10, -34)
 rest = Transform2D(1, 0, 0, 1, -10, -34)
+length = 16.0
+auto_calculate_length_and_angle = false
 
 [node name="BackArmSprite" type="Sprite2D" parent="Skeleton2D/HipBone/BackArmBone"]
 z_index = -1
@@ -45,6 +51,8 @@ position = Vector2(0, -16)
 [node name="HeadBone" type="Bone2D" parent="Skeleton2D/HipBone/TorsoBone"]
 position = Vector2(0, -38)
 rest = Transform2D(1, 0, 0, 1, 0, -38)
+length = 16.0
+auto_calculate_length_and_angle = false
 
 [node name="HeadSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone/HeadBone"]
 z_index = 2
@@ -53,6 +61,8 @@ position = Vector2(0, 22)
 [node name="FrontArmBone" type="Bone2D" parent="Skeleton2D/HipBone/TorsoBone"]
 position = Vector2(10, -34)
 rest = Transform2D(1, 0, 0, 1, 10, -34)
+length = 16.0
+auto_calculate_length_and_angle = false
 
 [node name="FrontArmSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone/FrontArmBone"]
 z_index = 3

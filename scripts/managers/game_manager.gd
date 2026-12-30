@@ -358,6 +358,10 @@ func set_spear_range(new_range: float) -> void:
 	spear_range_changed.emit(spear_range)
 
 
+func emit_knife_cooldown(remaining: float, duration: float) -> void:
+	knife_cooldown_changed.emit(remaining, duration)
+
+
 func get_selected_character() -> Dictionary:
 	return CHOLA_KINGS[clampi(selected_character_id, 0, CHOLA_KINGS.size() - 1)]
 

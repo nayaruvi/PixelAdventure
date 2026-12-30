@@ -40,6 +40,15 @@ func _ready() -> void:
 	play_anim(&"idle")
 
 
+func rebuild_animations() -> void:
+	if anim_player == null:
+		return
+	if anim_player.has_animation_library(&""):
+		anim_player.remove_animation_library(&"")
+	_build_animations()
+	play_anim(current_anim, true)
+
+
 func load_rig_folder(folder_path: String) -> bool:
 	if GameManager == null or folder_path.is_empty():
 		return false
