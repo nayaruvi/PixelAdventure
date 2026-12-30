@@ -5,6 +5,8 @@ class_name CharacterRig2D
 
 signal anim_finished(anim_name: StringName)
 
+@export var arm_rest_offset: float = 0.95
+
 @onready var skeleton: Skeleton2D = $Skeleton2D
 @onready var hip_bone: Bone2D = $Skeleton2D/HipBone
 @onready var back_leg_bone: Bone2D = $Skeleton2D/HipBone/BackLegBone

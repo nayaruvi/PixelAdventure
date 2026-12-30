@@ -44,6 +44,8 @@ func _on_body_entered(body: Node2D) -> void:
 		prompt_label.visible = true
 	if GameManager != null:
 		GameManager.set_interactable_in_range(true)
+	if _get_key_count() >= required_keys:
+		_try_open()
 
 
 func _on_body_exited(body: Node2D) -> void:

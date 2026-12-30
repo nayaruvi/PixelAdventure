@@ -12,6 +12,7 @@ const MENU_BG_TEX: String = "res://assets/backgrounds/chola_menu_bg.png"
 
 var _cards: Array[Button] = []
 var _badges: Array[Label] = []
+var _portraits: Array[TextureRect] = []
 var _selected_id: int = 0
 var _last_click_id: int = -1
 var _last_click_msec: int = 0
@@ -95,6 +96,7 @@ func _build_king_cards() -> void:
 		child.queue_free()
 	_cards.clear()
 	_badges.clear()
+	_portraits.clear()
 
 	if GameManager == null:
 		return
@@ -130,6 +132,7 @@ func _build_king_cards() -> void:
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		portrait.texture = GameManager.load_texture_safe(String(king.get("portrait", "")))
 		vbox.add_child(portrait)
+		_portraits.append(portrait)
 
 		var name_lbl := Label.new()
 		name_lbl.text = String(king.get("name", "Chola King"))
@@ -164,10 +167,20 @@ func _build_king_cards() -> void:
 
 func _on_card_focused(cid: int) -> void:
 	_play_move_sfx()
-	_select_character(cid)
+	if GameManager != null and GameManager.is_character_unlocked(cid):
+		_select_character(cid)
+	else:
+		_selected_id = cid
+		_refresh_selection_ui()
 
 
 func _on_card_pressed(cid: int) -> void:
+	if GameManager != null and not GameManager.is_character_unlocked(cid):
+		if AudioManager != null:
+			AudioManager.play_ui_back()
+		_selected_id = cid
+		_refresh_selection_ui()
+		return
 	var now: int = Time.get_ticks_msec()
 	var is_double_click: bool = (_last_click_id == cid and (now - _last_click_msec) < 400)
 	_last_click_id = cid
@@ -188,26 +201,56 @@ func _select_character(cid: int) -> void:
 
 
 func _refresh_selection_ui() -> void:
+	var total_coins: int = GameManager.total_coins_collected if GameManager != null else 0
 	for i in range(_cards.size()):
 		var card: Button = _cards[i]
+		var unlocked: bool = GameManager.is_character_unlocked(i) if GameManager != null else true
 		var is_sel: bool = (i == _selected_id)
 		var style: StyleBoxFlat = _selected_style if is_sel else _normal_style
 		card.add_theme_stylebox_override("normal", style)
 		card.add_theme_stylebox_override("hover", _selected_style if is_sel else _hover_style)
 		card.add_theme_stylebox_override("pressed", _selected_style)
 		card.add_theme_stylebox_override("focus", _selected_style if is_sel else _hover_style)
+		if i < _portraits.size():
+			_portraits[i].modulate = Color(1, 1, 1, 1) if unlocked else Color(0.32, 0.32, 0.38, 0.85)
 		if i < _badges.size():
-			_badges[i].visible = is_sel
+			if not unlocked and GameManager != null:
+				var req: int = int(GameManager.get_character_info(i).get("unlock_coins", 0))
+				_badges[i].text = "LOCKED (%d/%d)" % [mini(total_coins, req), req]
+				_badges[i].add_theme_color_override("font_color", Color(1.0, 0.45, 0.38, 1.0))
+				_badges[i].visible = true
+			elif is_sel:
+				_badges[i].text = "★ CHOSEN"
+				_badges[i].add_theme_color_override("font_color", Color(1.0, 0.86, 0.34, 1.0))
+				_badges[i].visible = true
+			else:
+				_badges[i].visible = false
 
 	if GameManager != null and selected_label != null:
 		var info: Dictionary = GameManager.get_character_info(_selected_id)
-		selected_label.text = "Selected: %s — %s" % [
-			String(info.get("name", "")),
-			String(info.get("title", "")),
-		]
+		var is_cur_unlocked: bool = GameManager.is_character_unlocked(_selected_id)
+		if is_cur_unlocked:
+			selected_label.text = "Selected: %s — %s  |  Coins: %d" % [
+				String(info.get("name", "")),
+				String(info.get("title", "")),
+				total_coins,
+			]
+		else:
+			var req: int = int(info.get("unlock_coins", 0))
+			selected_label.text = "LOCKED: %s — Collect %d Coins to Unlock (%d/%d)" % [
+				String(info.get("name", "")),
+				req,
+				mini(total_coins, req),
+				req,
+			]
+		start_btn.disabled = not is_cur_unlocked
 
 
 func _on_start_pressed() -> void:
+	if GameManager != null and not GameManager.is_character_unlocked(_selected_id):
+		if AudioManager != null:
+			AudioManager.play_ui_back()
+		return
 	if AudioManager != null:
 		AudioManager.play_ui_confirm()
 	if GameManager != null:

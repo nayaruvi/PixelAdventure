@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://streetlight01"]
+[gd_scene format=3 uid="uid://dd4v1lwh6ocyy"]
 
 [ext_resource type="Script" path="res://scripts/systems/street_light.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/environments/street_light.png" id="2_lamp"]

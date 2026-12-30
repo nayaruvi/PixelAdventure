@@ -9,6 +9,10 @@ const SETTINGS_PATH: String = "user://settings.json"
 func _ready() -> void:
 	load_settings()
 	apply_settings()
+	if has_save_data():
+		var data: Dictionary = _read_json(SAVE_PATH)
+		if not data.is_empty() and GameManager != null:
+			GameManager.total_coins_collected = int(data.get("total_coins_collected", 0))
 
 
 func save_game() -> bool:
@@ -17,6 +21,7 @@ func save_game() -> bool:
 		"unlocked_level_id": GameManager.unlocked_level_id,
 		"current_level_id": GameManager.current_level_id,
 		"selected_character_id": GameManager.selected_character_id,
+		"total_coins_collected": GameManager.total_coins_collected,
 		"score": GameManager.score,
 		"coins": GameManager.coins,
 		"gems": GameManager.gems,
@@ -39,6 +44,7 @@ func load_game() -> bool:
 
 	GameManager.unlocked_level_id = clampi(int(data.get("unlocked_level_id", 1)), 1, GameManager.MAX_LEVELS)
 	GameManager.current_level_id = clampi(int(data.get("current_level_id", 1)), 1, GameManager.MAX_LEVELS)
+	GameManager.total_coins_collected = int(data.get("total_coins_collected", 0))
 	GameManager.set_selected_character(int(data.get("selected_character_id", 0)))
 	GameManager.score = int(data.get("score", 0))
 	GameManager.coins = int(data.get("coins", 0))

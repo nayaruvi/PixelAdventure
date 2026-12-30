@@ -5,13 +5,13 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/character_rig.tscn" id="3_rig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(18, 38)
+size = Vector2(22, 66)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
 size = Vector2(30, 34)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
-size = Vector2(16, 36)
+size = Vector2(20, 62)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
@@ -30,7 +30,7 @@ autoplay = "idle"
 [node name="CharacterRig" parent="." instance=ExtResource("3_rig")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -9)
+position = Vector2(0, -23)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="AttackPivot" type="Node2D" parent="."]
@@ -56,7 +56,7 @@ collision_layer = 0
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -9)
+position = Vector2(0, -21)
 shape = SubResource("RectangleShape2D_hurtbox")
 
 [node name="Camera2D" type="Camera2D" parent="."]

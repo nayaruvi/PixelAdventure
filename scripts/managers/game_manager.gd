@@ -48,6 +48,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Emperor of Tanjore",
 		"portrait": "res://assets/characters/chola_kings/king_1_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/king_1_sheet.png",
+		"unlock_coins": 0,
 	},
 	{
 		"id": 1,
@@ -55,6 +56,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Gangaikonda Conqueror",
 		"portrait": "res://assets/characters/chola_kings/king_2_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/king_2_sheet.png",
+		"unlock_coins": 5,
 	},
 	{
 		"id": 2,
@@ -62,6 +64,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Prince of the Tiger Trident",
 		"portrait": "res://assets/characters/chola_kings/king_3_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/king_3_sheet.png",
+		"unlock_coins": 10,
 	},
 	{
 		"id": 3,
@@ -69,6 +72,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Queen Mother of Chola",
 		"portrait": "res://assets/characters/chola_kings/queen_1_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/queen_1_sheet.png",
+		"unlock_coins": 0,
 	},
 	{
 		"id": 4,
@@ -76,6 +80,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Queen of the Tiger Shield",
 		"portrait": "res://assets/characters/chola_kings/queen_2_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/queen_2_sheet.png",
+		"unlock_coins": 5,
 	},
 	{
 		"id": 5,
@@ -83,6 +88,7 @@ const CHOLA_KINGS: Array[Dictionary] = [
 		"title": "Empress of the Golden Bow",
 		"portrait": "res://assets/characters/chola_kings/queen_3_portrait.png",
 		"sheet": "res://assets/characters/chola_kings/queen_3_sheet.png",
+		"unlock_coins": 10,
 	},
 ]
 const PLAYER_ANIM_SPEC: Array[Dictionary] = [
@@ -99,6 +105,7 @@ const PLAYER_ANIM_SPEC: Array[Dictionary] = [
 ]
 
 var selected_character_id: int = 0
+var total_coins_collected: int = 0
 var spear_range: float = 240.0
 var _sprite_frames_cache: Dictionary = {}
 
@@ -215,9 +222,12 @@ func add_score(amount: int) -> void:
 
 func add_coin(amount: int = 1, score_value: int = 10) -> void:
 	coins += amount
+	total_coins_collected += amount
 	coins_changed.emit(coins)
 	add_item_to_inventory("coin", amount)
 	add_score(amount * score_value)
+	if SaveManager != null:
+		SaveManager.save_game()
 
 
 func add_gem(amount: int = 1, score_value: int = 50) -> void:
@@ -324,8 +334,16 @@ func continue_saved_game() -> bool:
 	return true
 
 
+func is_character_unlocked(char_id: int) -> bool:
+	var info: Dictionary = get_character_info(char_id)
+	var req: int = int(info.get("unlock_coins", 0))
+	return total_coins_collected >= req
+
+
 func set_selected_character(char_id: int) -> void:
 	var clamped: int = clampi(char_id, 0, CHOLA_KINGS.size() - 1)
+	if not is_character_unlocked(clamped):
+		return
 	if selected_character_id == clamped:
 		return
 	selected_character_id = clamped
