@@ -23,7 +23,7 @@ func _on_retry() -> void:
 		AudioManager.play_ui_confirm()
 	get_tree().paused = false
 	if GameManager != null:
-		GameManager.set_health(GameManager.max_health)
+		GameManager.reset_run_state()
 		GameManager.set_game_state(GameManager.GameState.PLAYING)
 	get_tree().reload_current_scene()
 

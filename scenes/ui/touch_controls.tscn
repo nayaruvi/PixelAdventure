@@ -45,7 +45,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -184.0
+offset_left = -246.0
 offset_top = -56.0
 offset_right = -12.0
 offset_bottom = -12.0
@@ -54,11 +54,20 @@ grow_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="InteractBtn" type="Button" parent="RightPad"]
-custom_minimum_size = Vector2(60, 42)
+visible = false
+custom_minimum_size = Vector2(56, 42)
 layout_mode = 2
-modulate = Color(1, 1, 1, 0.72)
+modulate = Color(1, 0.92, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "OPEN"
+
+[node name="KnifeBtn" type="Button" parent="RightPad"]
+visible = false
+custom_minimum_size = Vector2(54, 42)
+layout_mode = 2
+modulate = Color(0.75, 0.95, 1, 0.92)
 theme_override_font_sizes/font_size = 10
-text = "INTERACT"
+text = "KNIFE"
 
 [node name="AttackBtn" type="Button" parent="RightPad"]
 custom_minimum_size = Vector2(48, 42)

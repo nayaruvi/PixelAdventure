@@ -7,6 +7,7 @@ signal portal_entered(level_id: int, next_scene: String)
 @export var level_id: int = 1
 @export_file("*.tscn") var next_level_scene: String = ""
 @export var requires_interact: bool = false
+@export var custom_door_texture: Texture2D = null
 
 var _player_inside: bool = false
 var _triggered: bool = false
@@ -18,7 +19,20 @@ var _triggered: bool = false
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	if sprite != null:
+	if custom_door_texture != null:
+		if sprite != null:
+			sprite.visible = false
+		var door_sp := Sprite2D.new()
+		door_sp.name = "DoorSprite"
+		door_sp.texture = custom_door_texture
+		var door_scale: float = 1.15
+		door_sp.scale = Vector2(door_scale, door_scale)
+		var h: float = custom_door_texture.get_height() * door_scale
+		door_sp.position = Vector2(0.0, -h * 0.5)
+		add_child(door_sp)
+		if prompt_label != null:
+			prompt_label.position.y = -h - 18.0
+	elif sprite != null:
 		sprite.play(&"idle")
 	if prompt_label != null:
 		prompt_label.visible = false

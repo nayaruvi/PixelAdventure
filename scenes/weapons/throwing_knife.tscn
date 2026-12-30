@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/throwing_knife.gd" id="1_knife"]
+[ext_resource type="Texture2D" path="res://assets/weapons/throwing_knife.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kn"]
+size = Vector2(20, 8)
+
+[node name="ThrowingKnife" type="Area2D"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("1_knife")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_kn")

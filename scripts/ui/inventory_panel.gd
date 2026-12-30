@@ -7,6 +7,9 @@ const ITEM_LABELS: Dictionary = {
 	"coin": "Gold Coin — Currency of the realm",
 	"gem": "Crystal Gem — Rare cave treasure",
 	"ancient_relic": "Ancient Relic — Secret temple artifact",
+	"ancient_key": "Ancient Key — Opens the Mystery Box",
+	"wooden_sword": "Wooden Sword — Royal Chola blade",
+	"throwing_knife": "Throwing Knife — Straight throw (5 DMG)",
 }
 
 @onready var items_list: VBoxContainer = $Panel/VBox/Scroll/ItemsList

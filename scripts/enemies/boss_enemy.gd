@@ -6,6 +6,8 @@ signal boss_defeated
 
 const PROJECTILE_SCENE: PackedScene = preload("res://scenes/enemies/boss_projectile.tscn")
 
+@export var allow_projectiles: bool = true
+
 var _attack_counter: int = 0
 var _phase_two: bool = false
 
@@ -42,12 +44,12 @@ func _behave_chase(_delta: float) -> void:
 		return
 
 	velocity.x = _facing * chase_speed
-	_play_anim(&"move")
+	_play_anim(&"run" if _rig != null else &"move")
 
 
 func _perform_attack() -> void:
 	_attack_counter += 1
-	if _phase_two and _attack_counter % 2 == 0 and _is_player_valid():
+	if allow_projectiles and _phase_two and _attack_counter % 2 == 0 and _is_player_valid():
 		_play_anim(&"cast")
 		_fire_projectile()
 	else:

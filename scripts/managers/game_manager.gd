@@ -16,12 +16,14 @@ signal coins_changed(new_coins: int)
 signal gems_changed(new_gems: int)
 signal special_items_changed(new_count: int)
 signal health_changed(current_health: int, max_health: int)
+signal lives_changed(current_lives: int, max_lives: int)
 signal level_changed(level_id: int)
 signal inventory_changed(inventory: Dictionary)
 signal checkpoint_updated(position: Vector2)
 signal interactable_proximity_changed(in_range: bool)
 signal character_changed(character_id: int)
 signal spear_range_changed(new_range: float)
+signal knife_cooldown_changed(remaining: float, duration: float)
 
 const MAX_LEVELS: int = 3
 const LEVEL_SCENES: Dictionary = {
@@ -111,6 +113,8 @@ var special_items: int = 0
 
 var max_health: int = 5
 var current_health: int = 5
+var max_lives: int = 3
+var current_lives: int = 3
 
 var has_checkpoint: bool = false
 var checkpoint_position: Vector2 = Vector2.ZERO
@@ -124,7 +128,17 @@ var high_scores: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_register_custom_actions()
 	_register_joypad_bindings()
+
+
+func _register_custom_actions() -> void:
+	if not InputMap.has_action(&"throw_knife"):
+		InputMap.add_action(&"throw_knife")
+		for key_code in [KEY_F, KEY_Q]:
+			var kev := InputEventKey.new()
+			kev.keycode = key_code
+			InputMap.action_add_event(&"throw_knife", kev)
 
 
 func _register_joypad_bindings() -> void:
@@ -132,6 +146,7 @@ func _register_joypad_bindings() -> void:
 	_add_joy_btn(&"move_right", JOY_BUTTON_DPAD_RIGHT)
 	_add_joy_btn(&"jump", JOY_BUTTON_A)
 	_add_joy_btn(&"attack", JOY_BUTTON_X)
+	_add_joy_btn(&"throw_knife", JOY_BUTTON_B)
 	_add_joy_btn(&"interact", JOY_BUTTON_Y)
 	_add_joy_btn(&"run", JOY_BUTTON_RIGHT_SHOULDER)
 	_add_joy_btn(&"pause", JOY_BUTTON_START)
@@ -166,6 +181,7 @@ func reset_run_state() -> void:
 	gems = 0
 	special_items = 0
 	current_health = max_health
+	current_lives = max_lives
 	has_checkpoint = false
 	checkpoint_position = Vector2.ZERO
 	inventory.clear()
@@ -175,6 +191,7 @@ func reset_run_state() -> void:
 	gems_changed.emit(gems)
 	special_items_changed.emit(special_items)
 	health_changed.emit(current_health, max_health)
+	lives_changed.emit(current_lives, max_lives)
 	inventory_changed.emit(inventory.duplicate())
 
 
@@ -235,6 +252,12 @@ func set_health(new_health: int) -> void:
 func heal(amount: int) -> void:
 	if amount > 0:
 		set_health(current_health + amount)
+
+
+func lose_life() -> int:
+	current_lives = maxi(current_lives - 1, 0)
+	lives_changed.emit(current_lives, max_lives)
+	return current_lives
 
 
 func pause_game() -> void:

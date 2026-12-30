@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/character_rig.gd" id="1_rig"]
+
+[node name="CharacterRig" type="Node2D"]
+scale = Vector2(0.68, 0.68)
+script = ExtResource("1_rig")
+
+[node name="Skeleton2D" type="Skeleton2D" parent="."]
+
+[node name="HipBone" type="Bone2D" parent="Skeleton2D"]
+position = Vector2(0, -28)
+rest = Transform2D(1, 0, 0, 1, 0, -28)
+
+[node name="BackLegBone" type="Bone2D" parent="Skeleton2D/HipBone"]
+position = Vector2(-6, 2)
+rest = Transform2D(1, 0, 0, 1, -6, 2)
+
+[node name="BackLegSprite" type="Sprite2D" parent="Skeleton2D/HipBone/BackLegBone"]
+z_index = -1
+position = Vector2(6, -18)
+
+[node name="FrontLegBone" type="Bone2D" parent="Skeleton2D/HipBone"]
+position = Vector2(6, 2)
+rest = Transform2D(1, 0, 0, 1, 6, 2)
+
+[node name="FrontLegSprite" type="Sprite2D" parent="Skeleton2D/HipBone/FrontLegBone"]
+z_index = 1
+position = Vector2(-6, -18)
+
+[node name="BackArmBone" type="Bone2D" parent="Skeleton2D/HipBone"]
+position = Vector2(-10, -34)
+rest = Transform2D(1, 0, 0, 1, -10, -34)
+
+[node name="BackArmSprite" type="Sprite2D" parent="Skeleton2D/HipBone/BackArmBone"]
+z_index = -1
+position = Vector2(10, 18)
+
+[node name="TorsoBone" type="Bone2D" parent="Skeleton2D/HipBone"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+
+[node name="TorsoSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone"]
+position = Vector2(0, -16)
+
+[node name="HeadBone" type="Bone2D" parent="Skeleton2D/HipBone/TorsoBone"]
+position = Vector2(0, -38)
+rest = Transform2D(1, 0, 0, 1, 0, -38)
+
+[node name="HeadSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone/HeadBone"]
+z_index = 2
+position = Vector2(0, 22)
+
+[node name="FrontArmBone" type="Bone2D" parent="Skeleton2D/HipBone/TorsoBone"]
+position = Vector2(10, -34)
+rest = Transform2D(1, 0, 0, 1, 10, -34)
+
+[node name="FrontArmSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone/FrontArmBone"]
+z_index = 3
+position = Vector2(-10, 18)
+
+[node name="WeaponSprite" type="Sprite2D" parent="Skeleton2D/HipBone/TorsoBone/FrontArmBone"]
+visible = false
+z_index = 4
+position = Vector2(34, -8)
+rotation = -0.35
+scale = Vector2(1.05, 1.05)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
