@@ -19,7 +19,7 @@ func _process(_delta: float) -> void:
 	info_label.text = (
 		"State: %s | Anim: %s | Facing: %s\n" % [_player.get_state_name(), anim, facing_str]
 		+ "HP: %d/%d | Vel: (%d, %d)\n" % [_player.current_health, _player.max_health, int(_player.velocity.x), int(_player.velocity.y)]
-		+ "Controls: A/D Move | Shift Run | Space Jump/2xJump | J Attack | R Respawn"
+		+ "Controls: A/D Move | Shift Run | W/Up Jump/2xJump | Space Attack | R Respawn"
 	)
 
 

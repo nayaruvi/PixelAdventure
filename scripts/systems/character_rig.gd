@@ -26,6 +26,8 @@ signal anim_finished(anim_name: StringName)
 
 var current_anim: StringName = &"idle"
 var _base_scale: float = 0.68
+var _facing_sign: float = 1.0
+var _squash: Vector2 = Vector2.ONE
 
 
 func _ready() -> void:
@@ -69,7 +71,17 @@ func set_weapon_texture(tex: Texture2D, show_weapon: bool = true) -> void:
 func set_facing(dir: float) -> void:
 	if is_zero_approx(dir):
 		return
-	scale.x = -_base_scale if dir < 0.0 else _base_scale
+	_facing_sign = -1.0 if dir < 0.0 else 1.0
+	_apply_rig_scale()
+
+
+func set_squash_stretch(sx: float, sy: float) -> void:
+	_squash = Vector2(sx, sy)
+	_apply_rig_scale()
+
+
+func _apply_rig_scale() -> void:
+	scale = Vector2(_base_scale * _facing_sign * _squash.x, _base_scale * _squash.y)
 
 
 func play_anim(anim_name: StringName, force: bool = false) -> void:
@@ -182,16 +194,18 @@ func _build_animations() -> void:
 	_add_track(fall, p_torso + ":rotation", [0.0, 0.3], [0.08, 0.08])
 	lib.add_animation(&"fall", fall)
 
-	# 7. LAND
+	# 7. LAND (deep kneeling impact absorption -> smooth rise)
 	var land := Animation.new()
-	land.length = 0.14
+	land.length = 0.24
 	land.loop_mode = Animation.LOOP_NONE
-	_add_track(land, p_hip + ":position", [0.0, 0.07, 0.14], [Vector2(0, -25), Vector2(0, -24), Vector2(0, -28)])
-	_add_track(land, p_hip + ":rotation", [0.0, 0.14], [0.0, 0.0])
-	_add_track(land, p_torso + ":rotation", [0.0, 0.07, 0.14], [0.16, 0.18, 0.0])
-	_add_track(land, p_fleg + ":rotation", [0.0, 0.14], [0.3, 0.0])
-	_add_track(land, p_bleg + ":rotation", [0.0, 0.14], [-0.3, 0.0])
-	_add_track(land, p_farm + ":rotation", [0.0, 0.14], [0.65, 0.55])
+	_add_track(land, p_hip + ":position", [0.0, 0.09, 0.24], [Vector2(0, -24), Vector2(0, -17), Vector2(0, -28)])
+	_add_track(land, p_hip + ":rotation", [0.0, 0.24], [0.0, 0.0])
+	_add_track(land, p_torso + ":rotation", [0.0, 0.09, 0.24], [0.24, 0.32, 0.0])
+	_add_track(land, p_head + ":rotation", [0.0, 0.09, 0.24], [-0.14, -0.18, 0.0])
+	_add_track(land, p_fleg + ":rotation", [0.0, 0.09, 0.24], [0.58, 0.78, 0.0])
+	_add_track(land, p_bleg + ":rotation", [0.0, 0.09, 0.24], [-0.52, -0.72, 0.0])
+	_add_track(land, p_farm + ":rotation", [0.0, 0.09, 0.24], [0.75, 0.9, 0.55])
+	_add_track(land, p_barm + ":rotation", [0.0, 0.09, 0.24], [-0.35, -0.45, 0.0])
 	lib.add_animation(&"land", land)
 
 	# 8. ATTACK (overhead wind-up -> strong forward sword slash -> natural guard)
