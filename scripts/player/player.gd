@@ -76,6 +76,9 @@ var _invincibility_timer: float = 0.0
 var _hurt_timer: float = 0.0
 var _can_double_jump: bool = true
 var _was_on_floor: bool = false
+var _last_air_vy: float = 0.0
+var _squash: Vector2 = Vector2.ONE
+var _squash_vel: Vector2 = Vector2.ZERO
 var _facing: float = 1.0
 var _hit_targets: Array[Node] = []
 var _range_preview_timer: float = 0.0
@@ -148,9 +151,13 @@ func _physics_process(delta: float) -> void:
 	_handle_jump_input()
 	_handle_horizontal_movement(delta)
 
+	if not is_on_floor():
+		_last_air_vy = maxf(_last_air_vy, velocity.y)
+
 	move_and_slide()
 
 	_update_state_machine()
+	_update_squash_spring(delta)
 	_was_on_floor = is_on_floor()
 
 
@@ -293,12 +300,16 @@ func _handle_jump_input() -> void:
 			velocity.y = jump_velocity
 			_coyote_timer = 0.0
 			_jump_buffer_timer = 0.0
+			_last_air_vy = 0.0
+			_set_squash(Vector2(0.84, 1.18))
 			_enter_state(State.JUMP)
 			_play_sfx(SFX_JUMP, 0.04)
 		elif _can_double_jump:
 			velocity.y = double_jump_velocity
 			_can_double_jump = false
 			_jump_buffer_timer = 0.0
+			_last_air_vy = 0.0
+			_set_squash(Vector2(0.82, 1.2))
 			_enter_state(State.DOUBLE_JUMP)
 			_play_sfx(SFX_JUMP, 0.08)
 
@@ -334,7 +345,10 @@ func _update_state_machine() -> void:
 	# Detect landing from air
 	if on_floor_now and not _was_on_floor:
 		_play_sfx(SFX_LAND, 0.05, -4.0)
-		if absf(velocity.x) < 10.0:
+		var impact: float = clampf(_last_air_vy / 340.0, 0.45, 1.15)
+		_set_squash(Vector2(1.0 + 0.22 * impact, 1.0 - 0.26 * impact))
+		_last_air_vy = 0.0
+		if absf(velocity.x) < 45.0:
 			_enter_state(State.LAND)
 			return
 
@@ -399,6 +413,33 @@ func _enter_state(new_state: State) -> void:
 		sprite.play(anim_name)
 
 	state_changed.emit(new_state)
+
+
+func _set_squash(target: Vector2) -> void:
+	_squash = target
+	_squash_vel = Vector2.ZERO
+	_apply_squash_to_visuals()
+
+
+func _update_squash_spring(delta: float) -> void:
+	if _squash.is_equal_approx(Vector2.ONE) and _squash_vel.is_zero_approx():
+		return
+	var stiffness: float = 190.0
+	var damping: float = 14.5
+	var force: Vector2 = (Vector2.ONE - _squash) * stiffness - _squash_vel * damping
+	_squash_vel += force * delta
+	_squash += _squash_vel * delta
+	if _squash.distance_to(Vector2.ONE) < 0.004 and _squash_vel.length() < 0.02:
+		_squash = Vector2.ONE
+		_squash_vel = Vector2.ZERO
+	_apply_squash_to_visuals()
+
+
+func _apply_squash_to_visuals() -> void:
+	if _use_rig and rig != null:
+		rig.set_squash_stretch(_squash.x, _squash.y)
+	elif sprite != null:
+		sprite.scale = _squash
 
 
 func _set_facing(dir: float) -> void:

@@ -47,6 +47,8 @@ func _ready() -> void:
 		)
 		player.died.connect(_on_player_died)
 
+	_convert_floating_platforms()
+
 	if exit_portal != null:
 		exit_portal.level_id = level_id
 
@@ -77,6 +79,64 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if player != null and not _respawning and player.global_position.y > fall_kill_y:
 		_respawn_player_after_fall()
+
+
+func _convert_floating_platforms() -> void:
+	var terrain := get_node_or_null("Terrain") as TileMapLayer
+	if terrain == null or terrain.tile_set == null:
+		return
+
+	var used_cells: Array[Vector2i] = terrain.get_used_cells()
+	var cell_set: Dictionary = {}
+	for c in used_cells:
+		cell_set[c] = true
+
+	# Collect isolated horizontal floating strips above the ground (y < 17).
+	var visited: Dictionary = {}
+	var strips: Array = []
+	for c in used_cells:
+		if visited.has(c) or c.y >= 17:
+			continue
+		if cell_set.has(c + Vector2i(0, -1)) or cell_set.has(c + Vector2i(0, 1)):
+			continue
+		# Walk left to find start of contiguous horizontal strip
+		var start_x: int = c.x
+		while cell_set.has(Vector2i(start_x - 1, c.y)) \
+				and not cell_set.has(Vector2i(start_x - 1, c.y - 1)) \
+				and not cell_set.has(Vector2i(start_x - 1, c.y + 1)):
+			start_x -= 1
+		var strip: Array[Vector2i] = []
+		var x: int = start_x
+		while cell_set.has(Vector2i(x, c.y)) \
+				and not cell_set.has(Vector2i(x, c.y - 1)) \
+				and not cell_set.has(Vector2i(x, c.y + 1)):
+			var cell := Vector2i(x, c.y)
+			visited[cell] = true
+			strip.append(cell)
+			x += 1
+		if strip.size() >= 2 and strip.size() <= 14:
+			strips.append(strip)
+
+	if strips.is_empty():
+		return
+
+	var platform_container := Node2D.new()
+	platform_container.name = "FloatingPlatforms"
+	add_child(platform_container)
+
+	for strip in strips:
+		var atlas_coords: Array[Vector2i] = []
+		for cell in strip:
+			atlas_coords.append(terrain.get_cell_atlas_coords(cell))
+			terrain.erase_cell(cell)
+
+		var first_local: Vector2 = terrain.map_to_local(strip[0])
+		var last_local: Vector2 = terrain.map_to_local(strip[strip.size() - 1])
+		var center_world: Vector2 = terrain.to_global((first_local + last_local) * 0.5)
+
+		var plat := FloatingPlatform.new()
+		platform_container.add_child(plat)
+		plat.setup_from_tiles(terrain.tile_set, strip, atlas_coords, center_world)
 
 
 func _respawn_player_after_fall() -> void:

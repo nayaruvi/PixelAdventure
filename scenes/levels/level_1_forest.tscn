@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/systems/level_base.gd" id="1_sosu1"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/forest_sky.png" id="2_s3gyc"]
-[ext_resource type="Texture2D" path="res://assets/environments/forest_tree.png" id="3_4kgqi"]
+[ext_resource type="PackedScene" path="res://scenes/objects/street_light.tscn" id="3_4kgqi"]
+[ext_resource type="PackedScene" path="res://scenes/objects/chola_brazier.tscn" id="27_brazier"]
+[ext_resource type="Texture2D" path="res://assets/environments/waterfall.png" id="4_gbeqh"]
 [ext_resource type="TileSet" path="res://resources/world_tileset.tres" id="5_1lq5k"]
 [ext_resource type="PackedScene" path="res://scenes/objects/coin.tscn" id="6_d8nvc"]
 [ext_resource type="Script" path="res://scripts/systems/collectible.gd" id="7_vdlhw"]
@@ -51,29 +53,23 @@ centered = false
 [node name="Decorations" type="Node2D" parent="." unique_id=430318315]
 z_index = -2
 
-[node name="@Sprite2D@2" type="Sprite2D" parent="Decorations" unique_id=501774179]
-position = Vector2(80, 264)
-texture = ExtResource("3_4kgqi")
+[node name="StreetLight1" parent="Decorations" unique_id=501774179 instance=ExtResource("3_4kgqi")]
+position = Vector2(80, 241)
 
-[node name="@Sprite2D@3" type="Sprite2D" parent="Decorations" unique_id=1028778150]
-position = Vector2(260, 264)
-texture = ExtResource("3_4kgqi")
+[node name="AgniPeedam1" parent="Decorations" unique_id=1028778150 instance=ExtResource("27_brazier")]
+position = Vector2(260, 260)
 
-[node name="@Sprite2D@4" type="Sprite2D" parent="Decorations" unique_id=118084707]
-position = Vector2(480, 264)
-texture = ExtResource("3_4kgqi")
+[node name="StreetLight2" parent="Decorations" unique_id=118084707 instance=ExtResource("3_4kgqi")]
+position = Vector2(480, 241)
 
-[node name="@Sprite2D@5" type="Sprite2D" parent="Decorations" unique_id=1801694595]
-position = Vector2(1120, 264)
-texture = ExtResource("3_4kgqi")
+[node name="AgniPeedam2" parent="Decorations" unique_id=1801694595 instance=ExtResource("27_brazier")]
+position = Vector2(1120, 260)
 
-[node name="@Sprite2D@6" type="Sprite2D" parent="Decorations" unique_id=1715826377]
-position = Vector2(1650, 264)
-texture = ExtResource("3_4kgqi")
+[node name="StreetLight3" parent="Decorations" unique_id=1715826377 instance=ExtResource("3_4kgqi")]
+position = Vector2(1650, 241)
 
-[node name="@Sprite2D@7" type="Sprite2D" parent="Decorations" unique_id=178161974]
-position = Vector2(2100, 264)
-texture = ExtResource("3_4kgqi")
+[node name="AgniPeedam3" parent="Decorations" unique_id=178161974 instance=ExtResource("27_brazier")]
+position = Vector2(2100, 260)
 
 [node name="TemplePillarLeft" type="Sprite2D" parent="Decorations"]
 position = Vector2(1156, 256)
