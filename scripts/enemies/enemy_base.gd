@@ -17,6 +17,7 @@ signal died(enemy: EnemyBase)
 const SFX_HIT: String = "res://assets/audio/sfx/enemy_hit.wav"
 const SFX_DIE: String = "res://assets/audio/sfx/enemy_die.wav"
 const ENEMY_STONE_SCENE: PackedScene = preload("res://scenes/weapons/enemy_stone.tscn")
+const CHARACTER_RIG_SCENE: PackedScene = preload("res://scenes/characters/character_rig.tscn")
 
 @export_group("Stats")
 @export var max_health: int = 3
@@ -45,6 +46,7 @@ var _target_player: Node2D = null
 var _attack_cooldown_timer: float = 0.0
 var _stone_timer: float = 0.8
 var _hurt_timer: float = 0.0
+var _rig: CharacterRig2D = null
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var detection_area: Area2D = get_node_or_null("DetectionArea") as Area2D
@@ -134,7 +136,7 @@ func _behave_chase(_delta: float) -> void:
 		_play_anim(&"idle")
 	else:
 		velocity.x = _facing * chase_speed
-		_play_anim(&"move")
+		_play_anim(&"run" if _rig != null else &"move")
 
 
 func _behave_attack(delta: float) -> void:
@@ -147,7 +149,31 @@ func _start_attack() -> void:
 	current_state = AIState.ATTACK
 	_attack_cooldown_timer = attack_cooldown
 	_play_anim(&"attack")
+	if not throws_stone and _rig == null:
+		_swing_enemy_sword()
 	_perform_attack()
+
+
+func _swing_enemy_sword() -> void:
+	if GameManager == null:
+		return
+	var tex: Texture2D = GameManager.load_texture_safe("res://assets/weapons/wooden_sword.png")
+	if tex == null:
+		return
+	var sw := Sprite2D.new()
+	sw.texture = tex
+	sw.centered = true
+	sw.offset = Vector2(14.0, 0.0)
+	sw.position = Vector2(_facing * 10.0, -18.0)
+	sw.scale = Vector2(0.95 if _facing >= 0.0 else -0.95, 0.95)
+	sw.modulate = Color(0.86, 0.92, 1.0, 1.0)
+	sw.z_index = 4
+	sw.rotation = -1.6 * _facing
+	add_child(sw)
+	var tw := create_tween()
+	tw.tween_property(sw, "rotation", 1.15 * _facing, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(sw, "modulate:a", 0.0, 0.08)
+	tw.chain().tween_callback(sw.queue_free)
 
 
 func _perform_attack() -> void:
@@ -229,9 +255,13 @@ func _on_detection_body_exited(body: Node2D) -> void:
 
 
 func _on_animation_finished() -> void:
-	if sprite == null:
+	if _rig != null or sprite == null:
 		return
-	match sprite.animation:
+	_on_rig_anim_finished(sprite.animation)
+
+
+func _on_rig_anim_finished(anim_name: StringName) -> void:
+	match anim_name:
 		&"death":
 			queue_free()
 		&"attack", &"cast":
@@ -245,6 +275,8 @@ func _set_facing(dir: float) -> void:
 	_facing = signf(dir)
 	if sprite != null:
 		sprite.flip_h = (_facing < 0.0)
+	if _rig != null:
+		_rig.set_facing(_facing)
 	if ledge_ray != null:
 		ledge_ray.position.x = _facing * 10.0
 
@@ -264,6 +296,9 @@ func _is_player_valid() -> bool:
 
 
 func _play_anim(anim_name: StringName) -> void:
+	if _rig != null:
+		_rig.play_anim(anim_name, anim_name == &"attack")
+		return
 	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
 		if sprite.animation != anim_name or not sprite.is_playing():
 			sprite.play(anim_name)
@@ -294,6 +329,26 @@ func _throw_stone_at_player() -> void:
 func _apply_custom_sheet_if_set() -> void:
 	if custom_sheet_path.is_empty() or sprite == null or GameManager == null:
 		return
+	if CHARACTER_RIG_SCENE != null and (custom_sheet_path.contains("pandya_sword_sheet") or custom_sheet_path.contains("pandya_boss_sheet")):
+		var rig_folder := "res://assets/enemies/rig_pandya_boss" if custom_sheet_path.contains("pandya_boss_sheet") else "res://assets/enemies/rig_pandya_sword"
+		var rig_inst := CHARACTER_RIG_SCENE.instantiate() as CharacterRig2D
+		if rig_inst != null:
+			rig_inst.scale = Vector2(custom_sprite_scale, custom_sprite_scale)
+			add_child(rig_inst)
+			if rig_inst.load_rig_folder(rig_folder):
+				_rig = rig_inst
+				_rig.set_facing(_facing)
+				_rig.anim_finished.connect(_on_rig_anim_finished)
+				var sword_tex: Texture2D = GameManager.load_texture_safe("res://assets/weapons/wooden_sword.png")
+				if sword_tex != null:
+					_rig.set_weapon_texture(sword_tex, true)
+					if _rig.weapon_sprite != null:
+						_rig.weapon_sprite.position = Vector2(22.0, 12.0)
+						_rig.weapon_sprite.rotation = -0.2
+						_rig.weapon_sprite.modulate = Color(1.0, 0.86, 0.38, 1.0) if custom_sheet_path.contains("pandya_boss_sheet") else Color(0.86, 0.92, 1.0, 1.0)
+				sprite.visible = false
+				return
+			rig_inst.queue_free()
 	var tex: Texture2D = GameManager.load_texture_safe(custom_sheet_path)
 	if tex == null:
 		return

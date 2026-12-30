@@ -28,6 +28,7 @@ const SFX_ATTACK: String = "res://assets/audio/sfx/attack.wav"
 const SFX_HURT: String = "res://assets/audio/sfx/hurt.wav"
 const SFX_DEATH: String = "res://assets/audio/sfx/death.wav"
 const EETTI_SPEAR_SCENE: PackedScene = preload("res://scenes/weapons/eetti_spear.tscn")
+const THROWING_KNIFE_SCENE: PackedScene = preload("res://scenes/weapons/throwing_knife.tscn")
 
 @export_group("Movement")
 @export var walk_speed: float = 140.0
@@ -83,8 +84,10 @@ var _drag_throw_range: float = 240.0
 var _pending_throw_vel: Vector2 = Vector2.ZERO
 var _pending_throw_range: float = 0.0
 var _spear_thrown_this_attack: bool = false
+var _use_rig: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var rig: CharacterRig2D = get_node_or_null("CharacterRig") as CharacterRig2D
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var attack_hitbox: Area2D = $AttackPivot/AttackHitbox
 @onready var held_weapon: Sprite2D = get_node_or_null("AttackPivot/HeldWeapon") as Sprite2D
@@ -110,6 +113,8 @@ func _ready() -> void:
 
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_animation_frame_changed)
+	if rig != null:
+		rig.anim_finished.connect(_on_rig_animation_finished)
 	if GameManager != null:
 		GameManager.character_changed.connect(_on_character_changed)
 		GameManager.spear_range_changed.connect(_on_game_manager_spear_range_changed)
@@ -168,7 +173,16 @@ func _update_timers(delta: float) -> void:
 		_hide_range_indicator()
 
 	if held_weapon != null:
-		held_weapon.visible = (equipped_weapon == "eetti" and current_state != State.DEAD and current_state != State.ATTACK)
+		if _use_rig:
+			held_weapon.visible = false
+		elif equipped_weapon == "eetti":
+			held_weapon.visible = (current_state != State.DEAD and current_state != State.ATTACK)
+		else:
+			held_weapon.visible = (current_state != State.DEAD)
+			if current_state != State.ATTACK:
+				held_weapon.position = Vector2(12.0, -14.0)
+				held_weapon.scale = Vector2(0.75, 0.75)
+				held_weapon.rotation = -0.35
 
 	if current_state == State.HURT:
 		_hurt_timer = maxf(_hurt_timer - delta, 0.0)
@@ -223,6 +237,10 @@ func _update_drag_aim() -> void:
 func _handle_attack_input() -> void:
 	if current_state == State.ATTACK or _is_dragging_aim:
 		return
+	if Input.is_action_just_pressed("throw_knife") and _attack_cooldown_timer <= 0.0:
+		if GameManager != null and int(GameManager.inventory.get("throwing_knife", 0)) > 0:
+			_throw_straight_knife()
+			return
 	if equipped_weapon == "eetti" and show_range_indicator:
 		if Input.is_action_pressed("attack") and _attack_cooldown_timer <= 0.0:
 			_is_aiming_spear = true
@@ -254,6 +272,8 @@ func start_attack() -> void:
 		else:
 			_update_range_indicator()
 	_enter_state(State.ATTACK)
+	if equipped_weapon != "eetti":
+		_swing_melee_sword()
 	attack_started.emit()
 	_play_sfx(SFX_ATTACK, 0.06)
 
@@ -333,34 +353,44 @@ func _update_state_machine() -> void:
 
 
 func _enter_state(new_state: State) -> void:
-	if current_state == new_state and sprite.is_playing():
-		return
+	if current_state == new_state and (_use_rig or sprite.is_playing()):
+		if not _use_rig or new_state != State.ATTACK:
+			return
 	current_state = new_state
 
 	if new_state != State.ATTACK and attack_hitbox.monitoring:
 		attack_hitbox.set_deferred("monitoring", false)
 
+	var anim_name: StringName = &"idle"
 	match new_state:
 		State.IDLE:
-			sprite.play(&"idle")
+			anim_name = &"idle"
 		State.WALK:
-			sprite.play(&"walk")
+			anim_name = &"walk"
 		State.RUN:
-			sprite.play(&"run")
+			anim_name = &"run"
 		State.JUMP:
-			sprite.play(&"jump")
+			anim_name = &"jump"
 		State.DOUBLE_JUMP:
-			sprite.play(&"double_jump")
+			anim_name = &"double_jump"
 		State.FALL:
-			sprite.play(&"fall")
+			anim_name = &"fall"
 		State.LAND:
-			sprite.play(&"land")
+			anim_name = &"land"
 		State.ATTACK:
-			sprite.play(&"attack")
+			anim_name = &"attack"
 		State.HURT:
-			sprite.play(&"hurt")
+			anim_name = &"hurt"
 		State.DEAD:
-			sprite.play(&"death")
+			anim_name = &"death"
+
+	if _use_rig and rig != null:
+		rig.play_anim(anim_name, new_state == State.ATTACK)
+		if new_state == State.ATTACK:
+			attack_hitbox.set_deferred("monitoring", true)
+			call_deferred("_scan_attack_overlaps")
+	elif sprite != null:
+		sprite.play(anim_name)
 
 	state_changed.emit(new_state)
 
@@ -370,6 +400,8 @@ func _set_facing(dir: float) -> void:
 		return
 	_facing = signf(dir)
 	sprite.flip_h = (_facing < 0.0)
+	if rig != null:
+		rig.set_facing(_facing)
 	attack_pivot.scale.x = -1.0 if _facing < 0.0 else 1.0
 
 
@@ -461,7 +493,12 @@ func _on_animation_frame_changed() -> void:
 
 
 func _on_animation_finished() -> void:
-	match sprite.animation:
+	if not _use_rig:
+		_on_rig_animation_finished(sprite.animation)
+
+
+func _on_rig_animation_finished(anim_name: StringName) -> void:
+	match anim_name:
 		&"attack":
 			attack_hitbox.monitoring = false
 			if current_state == State.ATTACK:
@@ -536,10 +573,44 @@ func _apply_camera_limits() -> void:
 
 func _setup_eetti_visuals() -> void:
 	if held_weapon != null and GameManager != null:
-		var tex := GameManager.load_texture_safe("res://assets/weapons/eetti_spear.png")
+		var path: String = "res://assets/weapons/eetti_spear.png" if equipped_weapon == "eetti" else "res://assets/weapons/wooden_sword.png"
+		var tex := GameManager.load_texture_safe(path)
 		if tex != null:
 			held_weapon.texture = tex
 	_hide_range_indicator()
+
+
+func _swing_melee_sword() -> void:
+	if held_weapon == null:
+		return
+	if GameManager != null:
+		var tex := GameManager.load_texture_safe("res://assets/weapons/wooden_sword.png")
+		if tex != null:
+			held_weapon.texture = tex
+	held_weapon.visible = true
+	held_weapon.position = Vector2(12.0, -14.0)
+	held_weapon.scale = Vector2(0.85, 0.85)
+	held_weapon.rotation = -1.75
+	var tw := create_tween()
+	tw.tween_property(held_weapon, "rotation", 1.15, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _throw_straight_knife() -> void:
+	if THROWING_KNIFE_SCENE == null:
+		return
+	_attack_cooldown_timer = attack_cooldown
+	_enter_state(State.ATTACK)
+	_swing_melee_sword()
+	attack_started.emit()
+	_play_sfx(SFX_ATTACK, 0.08)
+	var knife := THROWING_KNIFE_SCENE.instantiate() as ThrowingKnife
+	if knife == null:
+		return
+	var spawn_pos: Vector2 = global_position + Vector2(_facing * 18.0, -14.0)
+	knife.setup(spawn_pos, _facing, 5, self)
+	var target_parent: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if target_parent != null:
+		target_parent.add_child(knife)
 
 
 func _throw_eetti_spear() -> void:
@@ -613,7 +684,19 @@ func _hide_range_indicator() -> void:
 
 
 func apply_selected_character() -> void:
-	if GameManager == null or sprite == null:
+	if GameManager == null:
+		return
+	if rig != null:
+		var folder := "res://assets/characters/chola_kings/rig_king_%d" % (GameManager.selected_character_id + 1)
+		if rig.load_rig_folder(folder):
+			_use_rig = true
+			rig.visible = true
+			if sprite != null:
+				sprite.visible = false
+			var w_path: String = "res://assets/weapons/eetti_spear.png" if equipped_weapon == "eetti" else "res://assets/weapons/wooden_sword.png"
+			rig.set_weapon_texture(GameManager.load_texture_safe(w_path), true)
+			return
+	if sprite == null:
 		return
 	var frames: SpriteFrames = GameManager.build_character_sprite_frames(GameManager.selected_character_id)
 	if frames != null:

@@ -57,6 +57,7 @@ func _ready() -> void:
 		GameManager.coins_changed.connect(func(_c): _refresh_stats())
 		GameManager.gems_changed.connect(func(_g): _refresh_stats())
 		GameManager.special_items_changed.connect(func(_r): _refresh_stats())
+		GameManager.inventory_changed.connect(func(_inv): _refresh_stats())
 		GameManager.game_state_changed.connect(_on_game_state_changed)
 		GameManager.character_changed.connect(func(_cid): _refresh_avatar())
 		GameManager.spear_range_changed.connect(_on_spear_range_changed)
@@ -224,6 +225,8 @@ func _refresh_all() -> void:
 	_refresh_stats()
 	_refresh_avatar()
 	_on_spear_range_changed(GameManager.spear_range)
+	if range_box != null:
+		range_box.visible = (GameManager.current_level_id != 1)
 	if level_label != null:
 		level_label.text = "LEVEL %d - %s" % [
 			GameManager.current_level_id,
@@ -272,10 +275,14 @@ func _refresh_stats() -> void:
 	if gems_label != null:
 		gems_label.text = str(GameManager.gems)
 	if stats_label != null:
-		stats_label.text = "Relics: %d  Score: %d" % [
-			GameManager.special_items,
-			GameManager.score,
-		]
+		if GameManager.current_level_id == 1:
+			var keys: int = int(GameManager.inventory.get("ancient_key", 0))
+			stats_label.text = "Keys: %d/3  Score: %d" % [keys, GameManager.score]
+		else:
+			stats_label.text = "Relics: %d  Score: %d" % [
+				GameManager.special_items,
+				GameManager.score,
+			]
 
 
 func _on_game_state_changed(new_state: GameManager.GameState) -> void:

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://resources/player_sprite_frames.tres" id="2_frames"]
+[ext_resource type="PackedScene" path="res://scenes/characters/character_rig.tscn" id="3_rig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(18, 38)
@@ -18,12 +19,15 @@ collision_mask = 1
 script = ExtResource("1_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+visible = false
 texture_filter = 2
 position = Vector2(0, -31)
 scale = Vector2(0.68, 0.68)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="CharacterRig" parent="." instance=ExtResource("3_rig")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -9)

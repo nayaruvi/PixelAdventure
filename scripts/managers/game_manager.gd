@@ -124,7 +124,17 @@ var high_scores: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_register_custom_actions()
 	_register_joypad_bindings()
+
+
+func _register_custom_actions() -> void:
+	if not InputMap.has_action(&"throw_knife"):
+		InputMap.add_action(&"throw_knife")
+		for key_code in [KEY_F, KEY_Q]:
+			var kev := InputEventKey.new()
+			kev.keycode = key_code
+			InputMap.action_add_event(&"throw_knife", kev)
 
 
 func _register_joypad_bindings() -> void:
@@ -132,6 +142,7 @@ func _register_joypad_bindings() -> void:
 	_add_joy_btn(&"move_right", JOY_BUTTON_DPAD_RIGHT)
 	_add_joy_btn(&"jump", JOY_BUTTON_A)
 	_add_joy_btn(&"attack", JOY_BUTTON_X)
+	_add_joy_btn(&"throw_knife", JOY_BUTTON_B)
 	_add_joy_btn(&"interact", JOY_BUTTON_Y)
 	_add_joy_btn(&"run", JOY_BUTTON_RIGHT_SHOULDER)
 	_add_joy_btn(&"pause", JOY_BUTTON_START)

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/mystery_box.gd" id="1_box"]
+[ext_resource type="Texture2D" path="res://assets/objects/mystery_box.png" id="2_chest"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
+size = Vector2(36, 32)
+
+[node name="MysteryBox" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_box")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_chest")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_box")
+
+[node name="PromptLabel" type="Label" parent="."]
+offset_left = -64.0
+offset_top = -44.0
+offset_right = 64.0
+offset_bottom = -28.0
+theme_override_font_sizes/font_size = 9
+text = "[E] Open Mystery Box"
+horizontal_alignment = 1
