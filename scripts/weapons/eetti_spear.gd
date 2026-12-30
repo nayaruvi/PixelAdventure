@@ -85,9 +85,24 @@ func _process_flight(delta: float) -> void:
 	var step: Vector2 = velocity * delta
 	var next_pos: Vector2 = prev_pos + step
 
-	# Anti-tunneling raycast against world terrain (layer 1)
+	# Multi-ray sweep against enemies (layer 4) and player (layer 2) so crossing never misses
 	var space_state := get_world_2d().direct_space_state
 	if space_state != null:
+		var enemy_mask: int = 4 | (2 if _is_lethal_90deg_drop() else 0)
+		var perp: Vector2 = Vector2(-step.y, step.x).normalized() * 7.0 if step.length_squared() > 0.01 else Vector2(0.0, 7.0)
+		for offset in [Vector2.ZERO, perp, -perp]:
+			var actor_q := PhysicsRayQueryParameters2D.create(prev_pos + offset, next_pos + offset, enemy_mask)
+			actor_q.collide_with_areas = true
+			actor_q.collide_with_bodies = true
+			if owner_node is CollisionObject2D and not _is_lethal_90deg_drop():
+				actor_q.exclude = [(owner_node as CollisionObject2D).get_rid()]
+			var actor_hit: Dictionary = space_state.intersect_ray(actor_q)
+			if not actor_hit.is_empty():
+				var collider: Object = actor_hit.get("collider")
+				if collider is Node and _try_hit_target(collider as Node):
+					return
+
+		# Anti-tunneling raycast against world terrain (layer 1)
 		var query := PhysicsRayQueryParameters2D.create(prev_pos, next_pos, 1)
 		query.collide_with_areas = false
 		query.collide_with_bodies = true
@@ -103,6 +118,13 @@ func _process_flight(delta: float) -> void:
 	_distance_traveled += step.length()
 	if velocity.length_squared() > 4.0:
 		rotation = velocity.angle()
+
+	# Also check current overlaps so touching an enemy body never misses
+	for body in get_overlapping_bodies():
+		if body == owner_node and not _is_lethal_90deg_drop():
+			continue
+		if _try_hit_target(body):
+			return
 
 	_update_trail()
 
@@ -182,7 +204,12 @@ func _try_hit_target(target: Node) -> bool:
 		return false
 	if victim.has_method("take_damage"):
 		_hit_targets.append(victim)
-		var hit_dmg: int = 999 if (victim.is_in_group("player") and _is_lethal_90deg_drop()) else damage
+		var hit_dmg: int = damage
+		if victim.is_in_group("player") and _is_lethal_90deg_drop():
+			hit_dmg = 999
+		elif not victim.is_in_group("player") and not (victim.has_method("is_boss") and victim.is_boss()):
+			# Any Eetti touch on regular enemies is lethal
+			hit_dmg = 999
 		victim.take_damage(hit_dmg, global_position)
 		if victim.is_in_group("player"):
 			_spawn_impact_burst(Color(0.78, 0.05, 0.07, 1.0), 24)

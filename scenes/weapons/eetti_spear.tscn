@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/eetti_spear.gd" id="1_spear"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tip"]
-size = Vector2(26, 10)
+size = Vector2(36, 18)
 
 [node name="EettiSpear" type="Area2D"]
 collision_layer = 0

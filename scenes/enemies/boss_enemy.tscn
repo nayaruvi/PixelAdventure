@@ -4,13 +4,13 @@
 [ext_resource type="SpriteFrames" path="res://resources/boss_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(24, 36)
+size = Vector2(36, 82)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_detect"]
 radius = 220.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(28, 34)
+size = Vector2(34, 78)
 
 [node name="BossEnemy" type="CharacterBody2D"]
 collision_layer = 4
@@ -32,6 +32,7 @@ sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -23)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="DetectionArea" type="Area2D" parent="."]
@@ -46,6 +47,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(0, -21)
 shape = SubResource("RectangleShape2D_hit")
 
 [node name="LedgeRay" type="RayCast2D" parent="."]

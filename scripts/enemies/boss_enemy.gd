@@ -10,6 +10,10 @@ var _attack_counter: int = 0
 var _phase_two: bool = false
 
 
+func is_boss() -> bool:
+	return true
+
+
 func _ready() -> void:
 	super._ready()
 	health_changed.connect(_on_boss_hp_changed)

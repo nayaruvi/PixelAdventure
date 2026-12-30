@@ -45,6 +45,7 @@ var _target_player: Node2D = null
 var _attack_cooldown_timer: float = 0.0
 var _stone_timer: float = 0.8
 var _hurt_timer: float = 0.0
+var _dismembered_on_death: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var detection_area: Area2D = get_node_or_null("DetectionArea") as Area2D
@@ -163,7 +164,11 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> bool:
 	if current_state == AIState.DEAD or amount <= 0:
 		return false
 
-	current_health = maxi(current_health - amount, 0)
+	var is_headshot: bool = (source_position != Vector2.ZERO and source_position.y <= global_position.y - 34.0)
+	if is_headshot and not is_boss():
+		current_health = 0
+	else:
+		current_health = maxi(current_health - amount, 0)
 	health_changed.emit(current_health, max_health)
 
 	var kb_scale: float = clampf(1.0 - knockback_resistance, 0.0, 1.0)
@@ -175,9 +180,11 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> bool:
 	if not is_zero_approx(gravity_scale):
 		velocity.y = -110.0 * kb_scale
 
-	_spawn_blood_splash(source_position, amount, current_health <= 0)
+	_spawn_blood_splash(source_position, amount, current_health <= 0 or is_headshot)
 
 	if current_health <= 0:
+		_dismembered_on_death = true
+		_spawn_dismembered_parts(source_position, is_headshot)
 		_die()
 	else:
 		current_state = AIState.HURT
@@ -198,9 +205,16 @@ func _die() -> void:
 		detection_area.set_deferred("monitoring", false)
 	if GameManager != null:
 		GameManager.add_score(score_value)
-	_play_anim(&"death")
 	_play_sfx(SFX_DIE, 0.06)
 	died.emit(self)
+	if _dismembered_on_death and sprite != null:
+		sprite.visible = false
+		get_tree().create_timer(0.3).timeout.connect(func():
+			if is_instance_valid(self):
+				queue_free()
+		)
+	else:
+		_play_anim(&"death")
 
 
 func _check_contact_damage() -> void:
@@ -267,6 +281,10 @@ func _play_anim(anim_name: StringName) -> void:
 	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
 		if sprite.animation != anim_name or not sprite.is_playing():
 			sprite.play(anim_name)
+
+
+func is_boss() -> bool:
+	return false
 
 
 func _play_sfx(path: String, pitch_variance: float = 0.05) -> void:
@@ -411,4 +429,116 @@ func _create_enemy_blood_drop(parent_node: Node, origin: Vector2, spray_dir: Vec
 			drop.modulate.a = clampf(1.0 - (state["life"] - 1.8) / 0.7, 0.0, 1.0)
 		if state["life"] >= 2.5:
 			drop.queue_free()
+	)
+
+
+func _spawn_dismembered_parts(source_position: Vector2, is_headshot: bool) -> void:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var anim: StringName = sprite.animation
+	if not sprite.sprite_frames.has_animation(anim):
+		return
+	var frame_tex: Texture2D = sprite.sprite_frames.get_frame_texture(anim, sprite.frame)
+	if frame_tex == null:
+		return
+	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if parent_node == null:
+		return
+
+	var base_region := Rect2(0, 0, frame_tex.get_width(), frame_tex.get_height())
+	var atlas_tex: Texture2D = frame_tex
+	if frame_tex is AtlasTexture:
+		var at := frame_tex as AtlasTexture
+		base_region = at.region
+		atlas_tex = at.atlas
+
+	var rw: float = base_region.size.x
+	var rh: float = base_region.size.y
+	var rx: float = base_region.position.x
+	var ry: float = base_region.position.y
+
+	var hit_dir: float = signf(global_position.x - source_position.x)
+	if is_zero_approx(hit_dir):
+		hit_dir = -_facing
+
+	# Slice the character sprite into Head, Left Arm/Torso, Right Arm/Torso, and Legs
+	var parts: Array[Dictionary] = [
+		{
+			"region": Rect2(rx, ry, rw, rh * 0.30),
+			"offset": Vector2(0.0, -48.0),
+			"vel": Vector2(hit_dir * randf_range(95.0, 165.0), -230.0 if is_headshot else -180.0),
+			"spin": hit_dir * randf_range(7.0, 12.0),
+		},
+		{
+			"region": Rect2(rx, ry + rh * 0.30, rw * 0.5, rh * 0.35),
+			"offset": Vector2(-10.0, -24.0),
+			"vel": Vector2(hit_dir * randf_range(40.0, 90.0) - 45.0, -140.0),
+			"spin": -randf_range(4.0, 8.0),
+		},
+		{
+			"region": Rect2(rx + rw * 0.5, ry + rh * 0.30, rw * 0.5, rh * 0.35),
+			"offset": Vector2(10.0, -24.0),
+			"vel": Vector2(hit_dir * randf_range(60.0, 120.0) + 45.0, -155.0),
+			"spin": randf_range(4.0, 8.0),
+		},
+		{
+			"region": Rect2(rx, ry + rh * 0.65, rw, rh * 0.35),
+			"offset": Vector2(0.0, -4.0),
+			"vel": Vector2(hit_dir * randf_range(25.0, 65.0), -85.0),
+			"spin": hit_dir * randf_range(2.5, 5.0),
+		},
+	]
+
+	for p in parts:
+		_launch_body_part(parent_node, atlas_tex, p["region"], global_position + p["offset"], p["vel"], p["spin"])
+
+
+func _launch_body_part(parent_node: Node, tex: Texture2D, region: Rect2, origin: Vector2, init_vel: Vector2, spin: float) -> void:
+	var part := Sprite2D.new()
+	part.texture = tex
+	part.region_enabled = true
+	part.region_rect = region
+	part.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	part.scale = sprite.scale
+	part.flip_h = sprite.flip_h
+	part.z_index = 6
+	parent_node.add_child(part)
+	part.global_position = origin
+
+	var state := {"vel": init_vel, "spin": spin, "bounces": 0, "settled": false, "life": 0.0}
+	var timer := Timer.new()
+	timer.wait_time = 0.016
+	timer.autostart = true
+	part.add_child(timer)
+	timer.timeout.connect(func():
+		if not is_instance_valid(part):
+			return
+		var dt: float = 0.016
+		state["life"] += dt
+		if not state["settled"]:
+			var v: Vector2 = state["vel"]
+			v.y += 560.0 * dt
+			var prev_p: Vector2 = part.global_position
+			var next_p: Vector2 = prev_p + v * dt
+			part.rotation += state["spin"] * dt
+			var space := part.get_world_2d().direct_space_state
+			if space != null and v.y > 0.0:
+				var q := PhysicsRayQueryParameters2D.create(prev_p, next_p + Vector2(0.0, 6.0), 1)
+				var hit: Dictionary = space.intersect_ray(q)
+				if not hit.is_empty():
+					part.global_position = Vector2(hit["position"]) - Vector2(0.0, 4.0)
+					if state["bounces"] < 1 and absf(v.y) > 90.0:
+						state["bounces"] += 1
+						state["vel"] = Vector2(v.x * 0.45, -absf(v.y) * 0.32)
+						state["spin"] *= 0.4
+					else:
+						state["settled"] = true
+						state["vel"] = Vector2.ZERO
+					return
+			state["vel"] = v
+			part.global_position = next_p
+		elif state["life"] > 1.6:
+			part.modulate.a = clampf(1.0 - (state["life"] - 1.6) / 0.6, 0.0, 1.0)
+		if state["life"] >= 2.2:
+			part.queue_free()
 	)

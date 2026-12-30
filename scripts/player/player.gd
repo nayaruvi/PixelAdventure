@@ -205,7 +205,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_drag_aim() -> void:
-	var origin: Vector2 = global_position + Vector2(0.0, -14.0)
+	var origin: Vector2 = global_position + Vector2(0.0, -32.0)
 	var delta_vec: Vector2 = get_global_mouse_position() - origin
 	var dist: float = delta_vec.length()
 	if dist < 12.0:
@@ -502,7 +502,10 @@ func _try_damage_target(target: Node) -> void:
 		return
 	if victim.has_method("take_damage"):
 		_hit_targets.append(victim)
-		victim.take_damage(attack_damage, global_position)
+		var dmg: int = attack_damage
+		if equipped_weapon == "eetti":
+			dmg = 999 if not (victim.has_method("is_boss") and victim.is_boss()) else spear_damage
+		victim.take_damage(dmg, global_position)
 
 
 func _on_hurtbox_area_entered(area: Area2D) -> void:
@@ -548,7 +551,7 @@ func _throw_eetti_spear() -> void:
 	var spear := EETTI_SPEAR_SCENE.instantiate() as EettiSpear
 	if spear == null:
 		return
-	var spawn_pos: Vector2 = global_position + Vector2(_facing * 18.0, -14.0)
+	var spawn_pos: Vector2 = global_position + Vector2(_facing * 18.0, -32.0)
 	var use_range: float = _pending_throw_range if _pending_throw_range > 0.0 else spear_range
 	spear.setup(spawn_pos, _facing, spear_speed, use_range, spear_damage, spear_gravity, self, _pending_throw_vel)
 	_pending_throw_vel = Vector2.ZERO
@@ -575,7 +578,7 @@ func _update_range_indicator(custom_vel: Vector2 = Vector2.ZERO, custom_range: f
 	range_marker.visible = true
 
 	var active_range: float = custom_range if custom_range > 0.0 else spear_range
-	var start_local := Vector2(_facing * 18.0, -14.0)
+	var start_local := Vector2(_facing * 18.0, -32.0)
 	var vel: Vector2 = custom_vel if custom_vel != Vector2.ZERO else Vector2(_facing * spear_speed, -28.0)
 	var pts := PackedVector2Array([start_local])
 	var pos := start_local

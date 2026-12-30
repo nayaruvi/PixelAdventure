@@ -32,10 +32,11 @@ shape = SubResource("RectangleShape2D_body")
 [node name="AttackPivot" type="Node2D" parent="."]
 
 [node name="HeldWeapon" type="Sprite2D" parent="AttackPivot"]
+z_index = 1
 texture_filter = 2
-position = Vector2(10, -12)
-rotation = -0.32
-scale = Vector2(0.52, 0.52)
+position = Vector2(12, -32)
+rotation = -0.52
+scale = Vector2(0.62, 0.62)
 
 [node name="AttackHitbox" type="Area2D" parent="AttackPivot"]
 collision_layer = 0
