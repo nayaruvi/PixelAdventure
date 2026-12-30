@@ -9,6 +9,7 @@ const ITEM_LABELS: Dictionary = {
 	"ancient_relic": "Ancient Relic — Secret temple artifact",
 	"ancient_key": "Ancient Key — Opens the Mystery Box",
 	"wooden_sword": "Wooden Sword — Royal Chola blade",
+	"royal_sword": "Royal Chola Sword — Empowered Boss-slayer blade (+2 DMG)",
 	"throwing_knife": "Throwing Knife — Straight throw (5 DMG)",
 }
 

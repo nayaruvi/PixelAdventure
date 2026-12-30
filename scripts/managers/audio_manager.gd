@@ -51,9 +51,23 @@ func _setup_players() -> void:
 		sfx_pool.append(player)
 
 
-func play_music(_stream_or_path: Variant, _restart_if_same: bool = false) -> void:
-	stop_music()
-	return
+func play_music(stream_or_path: Variant, restart_if_same: bool = false) -> void:
+	var stream: AudioStream = _resolve_stream(stream_or_path)
+	if stream == null or music_player == null:
+		stop_music()
+		return
+	if not restart_if_same and music_player.playing and music_player.stream == stream:
+		return
+	if stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED and wav.mix_rate > 0:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			var bytes_per_sample: int = 2 if wav.format == AudioStreamWAV.FORMAT_16_BITS else 1
+			var channels: int = 2 if wav.stereo else 1
+			wav.loop_end = int(wav.data.size() / (bytes_per_sample * channels))
+	music_player.stream = stream
+	music_player.play()
 
 
 func stop_music() -> void:
