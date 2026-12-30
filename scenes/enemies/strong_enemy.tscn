@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/strong_enemy.gd" id="1_strong"]
+[ext_resource type="SpriteFrames" path="res://resources/strong_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(18, 24)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_detect"]
+radius = 135.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(22, 22)
+
+[node name="StrongEnemy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_strong")
+max_health = 6
+move_speed = 32.0
+chase_speed = 52.0
+attack_damage = 2
+attack_range = 28.0
+attack_cooldown = 1.5
+score_value = 200
+knockback_resistance = 0.7
+patrol_distance = 60.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -3)
+sprite_frames = ExtResource("2_frames")
+animation = &"move"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+shape = SubResource("CircleShape2D_detect")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="LedgeRay" type="RayCast2D" parent="."]
+position = Vector2(12, 8)
+target_position = Vector2(0, 14)

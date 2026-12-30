@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="2_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="3_inv"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="4_go"]
+[ext_resource type="PackedScene" path="res://scenes/ui/victory_menu.tscn" id="5_vic"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="6_tc"]
+
+[node name="GameHUD" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="TopBar" type="PanelContainer" parent="."]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 632.0
+offset_bottom = 32.0
+
+[node name="HBox" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LevelLabel" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 10
+text = "Enchanted Forest"
+
+[node name="HealthBar" type="ProgressBar" parent="TopBar/HBox"]
+custom_minimum_size = Vector2(72, 12)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 5.0
+value = 5.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "HP 5/5"
+
+[node name="StatsLabel" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Coins: 0  Gems: 0  Relics: 0  Score: 0"
+horizontal_alignment = 1
+
+[node name="BagBtn" type="Button" parent="TopBar/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "[I] Bag"
+
+[node name="PauseHint" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 9
+text = "[Esc] Pause"
+
+[node name="BossBox" type="PanelContainer" parent="."]
+visible = false
+offset_left = 190.0
+offset_top = 36.0
+offset_right = 450.0
+offset_bottom = 66.0
+
+[node name="VBox" type="VBoxContainer" parent="BossBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="BossName" type="Label" parent="BossBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.36, 0.42, 1)
+theme_override_font_sizes/font_size = 9
+text = "RUIN GUARDIAN"
+horizontal_alignment = 1
+
+[node name="BossBar" type="ProgressBar" parent="BossBox/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+max_value = 15.0
+value = 15.0
+show_percentage = false
+
+[node name="PauseMenu" parent="." instance=ExtResource("2_pause")]
+visible = false
+
+[node name="InventoryPanel" parent="." instance=ExtResource("3_inv")]
+visible = false
+
+[node name="GameOverMenu" parent="." instance=ExtResource("4_go")]
+visible = false
+
+[node name="VictoryMenu" parent="." instance=ExtResource("5_vic")]
+visible = false
+
+[node name="TouchControls" parent="." instance=ExtResource("6_tc")]
+visible = false

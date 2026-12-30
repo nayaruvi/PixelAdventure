@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/moving_platform.gd" id="1_mp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mp"]
+size = Vector2(64, 12)
+
+[node name="MovingPlatform" type="AnimatableBody2D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_mp")
+
+[node name="Stone" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -6.0
+offset_right = 32.0
+offset_bottom = 6.0
+color = Color(0.38, 0.42, 0.49, 1)
+
+[node name="TopTrim" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -6.0
+offset_right = 32.0
+offset_bottom = -3.0
+color = Color(0.56, 0.62, 0.7, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_mp")

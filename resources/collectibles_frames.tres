@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" load_steps=18 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/collectibles_sheet.png" id="1_tex"]
+
+[sub_resource type="AtlasTexture" id="Atlas_coin_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_coin_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_coin_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_coin_3"]
+atlas = ExtResource("1_tex")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_gem_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_gem_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_gem_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_gem_3"]
+atlas = ExtResource("1_tex")
+region = Rect2(48, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_special_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_special_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_special_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(32, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_special_3"]
+atlas = ExtResource("1_tex")
+region = Rect2(48, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(16, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(32, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_3"]
+atlas = ExtResource("1_tex")
+region = Rect2(48, 48, 16, 16)
+
+[resource]
+animations = [
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_coin_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_coin_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_coin_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_coin_3")
+}],
+"loop": true,
+"name": &"coin",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_gem_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_gem_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_gem_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_gem_3")
+}],
+"loop": true,
+"name": &"gem",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_special_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_special_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_special_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_special_3")
+}],
+"loop": true,
+"name": &"special",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_heart_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_heart_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_heart_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_heart_3")
+}],
+"loop": true,
+"name": &"heart",
+"speed": 6.0
+}]

@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/forest_sky.png" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/slime_enemy.tscn" id="3_slime"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flying_enemy.tscn" id="4_bat"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/patrol_enemy.tscn" id="5_patrol"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/strong_enemy.tscn" id="6_strong"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="7_boss"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin.tscn" id="8_coin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gem.tscn" id="9_gem"]
+[ext_resource type="PackedScene" path="res://scenes/objects/special_item.tscn" id="10_spec"]
+[ext_resource type="PackedScene" path="res://scenes/objects/health_pickup.tscn" id="11_heart"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="12_cp"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spikes.tscn" id="13_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="14_mp"]
+[ext_resource type="PackedScene" path="res://scenes/objects/exit_portal.tscn" id="15_portal"]
+[ext_resource type="Script" path="res://scripts/ui/combat_arena_hud.gd" id="16_hud"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1800, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(32, 400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat"]
+size = Vector2(128, 16)
+
+[node name="CombatTestArena" type="Node2D"]
+
+[node name="SkyBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="TextureRect" type="TextureRect" parent="SkyBackground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_sky")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("16_hud")
+player_path = NodePath("../Player")
+boss_path = NodePath("../Enemies/BossEnemy")
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 34.0
+
+[node name="StatusLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Loading..."
+
+[node name="BossBar" type="ProgressBar" parent="HUD"]
+offset_left = 200.0
+offset_top = 40.0
+offset_right = 440.0
+offset_bottom = 54.0
+max_value = 15.0
+value = 15.0
+show_percentage = false
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(80, 260)
+camera_limit_left = -40
+camera_limit_top = -80
+camera_limit_right = 1640
+camera_limit_bottom = 360
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Environment"]
+position = Vector2(800, 312)
+
+[node name="Dirt" type="ColorRect" parent="Environment/Ground"]
+offset_left = -900.0
+offset_top = -24.0
+offset_right = 900.0
+offset_bottom = 24.0
+color = Color(0.44, 0.29, 0.19, 1)
+
+[node name="GrassTop" type="ColorRect" parent="Environment/Ground"]
+offset_left = -900.0
+offset_top = -24.0
+offset_right = 900.0
+offset_bottom = -18.0
+color = Color(0.31, 0.66, 0.27, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Ground"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="Environment"]
+position = Vector2(-20, 160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Environment"]
+position = Vector2(1620, 160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Platform1" type="StaticBody2D" parent="Environment"]
+position = Vector2(420, 232)
+
+[node name="ColorRect" type="ColorRect" parent="Environment/Platform1"]
+offset_left = -64.0
+offset_top = -8.0
+offset_right = 64.0
+offset_bottom = 8.0
+color = Color(0.48, 0.34, 0.22, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Platform1"]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="MovingPlatform" parent="Environment" instance=ExtResource("14_mp")]
+position = Vector2(720, 224)
+move_offset = Vector2(110, 0)
+
+[node name="Objects" type="Node2D" parent="."]
+
+[node name="Coin1" parent="Objects" instance=ExtResource("8_coin")]
+position = Vector2(140, 268)
+
+[node name="Coin2" parent="Objects" instance=ExtResource("8_coin")]
+position = Vector2(164, 268)
+
+[node name="Gem1" parent="Objects" instance=ExtResource("9_gem")]
+position = Vector2(420, 206)
+
+[node name="SpecialItem" parent="Objects" instance=ExtResource("10_spec")]
+position = Vector2(775, 194)
+
+[node name="HealthPickup" parent="Objects" instance=ExtResource("11_heart")]
+position = Vector2(960, 268)
+
+[node name="Checkpoint" parent="Objects" instance=ExtResource("12_cp")]
+position = Vector2(620, 288)
+
+[node name="Spikes1" parent="Objects" instance=ExtResource("13_spikes")]
+position = Vector2(310, 288)
+
+[node name="Spikes2" parent="Objects" instance=ExtResource("13_spikes")]
+position = Vector2(326, 288)
+
+[node name="ExitPortal" parent="Objects" instance=ExtResource("15_portal")]
+position = Vector2(1540, 288)
+requires_interact = true
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="SlimeEnemy" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(230, 276)
+
+[node name="FlyingEnemy" parent="Enemies" instance=ExtResource("4_bat")]
+position = Vector2(460, 175)
+
+[node name="PatrolEnemy" parent="Enemies" instance=ExtResource("5_patrol")]
+position = Vector2(560, 272)
+
+[node name="StrongEnemy" parent="Enemies" instance=ExtResource("6_strong")]
+position = Vector2(880, 270)
+
+[node name="BossEnemy" parent="Enemies" instance=ExtResource("7_boss")]
+position = Vector2(1320, 264)

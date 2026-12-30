@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_tc"]
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tc")
+
+[node name="LeftPad" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -56.0
+offset_right = 114.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="LeftBtn" type="Button" parent="LeftPad"]
+custom_minimum_size = Vector2(46, 42)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.72)
+theme_override_font_sizes/font_size = 14
+text = "<"
+
+[node name="RightBtn" type="Button" parent="LeftPad"]
+custom_minimum_size = Vector2(46, 42)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.72)
+theme_override_font_sizes/font_size = 14
+text = ">"
+
+[node name="RightPad" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -184.0
+offset_top = -56.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="InteractBtn" type="Button" parent="RightPad"]
+custom_minimum_size = Vector2(60, 42)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.72)
+theme_override_font_sizes/font_size = 10
+text = "INTERACT"
+
+[node name="AttackBtn" type="Button" parent="RightPad"]
+custom_minimum_size = Vector2(48, 42)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.72)
+theme_override_font_sizes/font_size = 10
+text = "ATK"
+
+[node name="JumpBtn" type="Button" parent="RightPad"]
+custom_minimum_size = Vector2(52, 42)
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.72)
+theme_override_font_sizes/font_size = 10
+text = "JMP"

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/exit_portal.gd" id="1_portal"]
+[ext_resource type="SpriteFrames" path="res://resources/portal_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(22, 34)
+
+[node name="ExitPortal" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_portal")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -20)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -17)
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="PromptLabel" type="Label" parent="."]
+offset_left = -36.0
+offset_top = -52.0
+offset_right = 36.0
+offset_bottom = -38.0
+theme_override_font_sizes/font_size = 9
+text = "[E] / INTERACT"
+horizontal_alignment = 1

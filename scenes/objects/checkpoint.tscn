@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/checkpoint.gd" id="1_cp"]
+[ext_resource type="SpriteFrames" path="res://resources/checkpoint_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cp"]
+size = Vector2(16, 32)
+
+[node name="Checkpoint" type="Area2D"]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_cp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("2_frames")
+animation = &"inactive"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_cp")
